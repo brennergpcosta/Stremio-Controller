@@ -4,9 +4,12 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.service.notification.NotificationListenerService;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     static volatile int timesOpened;
@@ -33,7 +36,13 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         try {
-            status.setText(Server.perm(this).toString(2));
+            JSONObject perm = Server.perm(this);
+            // Se o processo morreu, o sistema não religa o serviço sozinho (a TV pode bloquear).
+            // Ao abrir o app, pede para ligar de novo.
+            if (perm.getBoolean("listenerEnabled") && !ListenerService.connected) {
+                NotificationListenerService.requestRebind(Server.listener(this));
+            }
+            status.setText(perm.toString(2));
         } catch (Exception e) {
             status.setText(e.toString());
         }
