@@ -304,7 +304,7 @@ func serveWS(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		switch c["c"] {
-		case "toggle", "skip", "seek", "volume", "fs", "play", "open", "pset", "accSwitch", "accAdd", "accForget", "hdrSet":
+		case "toggle", "skip", "seek", "volume", "fs", "play", "open", "pset", "accSwitch", "accAdd", "accForget", "hdrSet", "close":
 			select {
 			case ctl <- c:
 			default:

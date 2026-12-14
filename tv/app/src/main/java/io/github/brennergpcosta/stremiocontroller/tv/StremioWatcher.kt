@@ -208,6 +208,12 @@ class StremioWatcher(
         reload = null
     }
 
+    /** Para de vez: nada do que estava em andamento manda tocar depois. */
+    fun stop() {
+        stopReload()
+        setPlaying(false)
+    }
+
     fun setPlaying(on: Boolean) {
         refresh()
         val m = controller ?: return

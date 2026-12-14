@@ -29,7 +29,7 @@ Se o endereço do PC na rede mudar (o roteador às vezes troca), a página avisa
 - Temporadas e episódios como no Stremio (assistido, em breve, progresso); as fontes abrem embaixo do episódio, com filtro por addon.
 - **Barra de baixo**: o que está tocando, o botão redondo de tocar/pausar (o anel mostra quanto do vídeo já foi), a tela em uso (PC ou TV) e a conta. Um aviso pequeno logo acima dela conta o que o app acabou de fazer.
 - **Controle** (toque no que está tocando): tocar/pausar, ±10 s, barra de tempo, volume, tela cheia, legendas (idioma, variante, atraso, tamanho, posição), áudio, velocidade, escala, próximo episódio, HDR e player externo.
-- **Onde assistir e contas** (botões PC/TV e da conta na barra de baixo): troca entre PC e TV e troca a conta do Stremio no PC. As sessões ficam salvas só no PC, criptografadas (DPAPI do Windows).
+- **Onde assistir e contas** (botões PC/TV e da conta na barra de baixo): troca entre PC e TV e troca a conta do Stremio no PC. **Editar** dá um nome a cada aparelho ("TV da sala"), guardado só no celular, e **Fechar o Stremio no PC** (na TV, **Sair do Stremio na TV**) vale para o aparelho em uso. As sessões ficam salvas só no PC, criptografadas (DPAPI do Windows).
 - Visual próprio ("Cartaz"), com as fontes Bricolage Grotesque e Hanken Grotesk (SIL Open Font License, em `pc/web/fonts/`) embutidas no programa.
 - Mesmo idioma do Stremio (usa as traduções dele).
 
@@ -55,6 +55,8 @@ O app **Stremio Controller TV** deixa o celular escolher o que assistir no Strem
 **TV com a tela apagada** (desligada pelo controle remoto, em espera): tocar ou abrir um vídeo pelo celular acende a TV, traz o Stremio para a frente e começa a tocar. Só não dá se a TV sair da rede (fora da tomada, por exemplo): aí o celular avisa que não achou a TV.
 
 **Trocar entre PC e TV**: o botão **PC**/**TV** na barra de baixo da página. Para juntar os dois, toque nele, em "Adicionar outra tela pelo QR code", e leia o QR code do outro.
+
+**Sair do Stremio na TV**: em Onde assistir. O vídeo para e a TV vai para a tela inicial. O Stremio continua aberto em segundo plano, porque o Android não deixa um app encerrar outro. Precisa da permissão **Sobrepor a outros apps**.
 
 **Atualização**: o app baixa a versão nova sozinho e avisa no celular e na tela dele. O Android sempre pede a confirmação na TV; no fim, escolha **Abrir**. Na primeira vez, a TV pede para permitir que o Stremio Controller TV instale apps.
 

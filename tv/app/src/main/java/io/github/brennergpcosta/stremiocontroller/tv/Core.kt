@@ -19,6 +19,7 @@ import kotlin.concurrent.thread
 @SuppressLint("StaticFieldLeak") // só o contexto do aplicativo
 object Core {
     const val PORT = 47800
+    private val STREMIO = listOf("com.stremio.one", "com.stremio.onf")
     private val main = Handler(Looper.getMainLooper())
     private lateinit var app: Context
     private lateinit var watcher: StremioWatcher
@@ -95,6 +96,7 @@ object Core {
             "hello" -> tick()
             "popts" -> sendOptions(peer)
             "update" -> update(peer)
+            "close" -> leaveStremio(peer)
             "menu", "menuPick" -> {
                 watcher.refresh()
                 watcher.player() // atualiza qual é o vídeo
@@ -197,6 +199,40 @@ object Core {
         } catch (e: ActivityNotFoundException) {
             // o play segue mesmo assim
         }
+    }
+
+    // ---- Sair do Stremio ----
+
+    /**
+     * Para o vídeo e vai para a tela inicial da TV. Encerrar o Stremio daqui não dá: o Android recusa quando um
+     * app pede para encerrar outro (do 14 em diante e, com os consertos de segurança, também em TVs com o 12).
+     */
+    private fun leaveStremio(peer: LanServer.Peer) {
+        if (!Settings.canDrawOverlays(app)) { // sem ela, o Android não deixa ir para a tela inicial daqui
+            peer.send(JSONObject().put("t", "toast").put("key", "needOverlay"))
+            return
+        }
+        if (playJob != null) endPlay()
+        watcher.stop()
+        val home = try {
+            app.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        }
+        var tries = 0
+        main.postDelayed(object : Runnable {
+            override fun run() {
+                // Sem a Acessibilidade não dá para saber o que está na tela: vale o pedido ter sido aceito
+                val out = MenuService.instance?.let { s -> STREMIO.none(s::isFront) } ?: home
+                if (!out && ++tries < 10) {
+                    main.postDelayed(this, 300)
+                    return
+                }
+                peer.send(JSONObject().put("t", "closed").put("ok", out))
+                push()
+            }
+        }, 500)
     }
 
     /** Pedido pelo celular: abre o instalador na TV, onde a pessoa confirma. */
