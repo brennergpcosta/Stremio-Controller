@@ -43,7 +43,8 @@ object Core {
         Updater.start(app) { main.post { push() } }
         main.post(object : Runnable {
             override fun run() {
-                Updater.check()
+                // Com um celular conectado, confere mais vezes: é nele que o aviso aparece
+                Updater.check(if (server?.hasPeers == true) 15 * 60_000L else Updater.EVERY)
                 if (server?.hasPeers == true) {
                     tick()
                     remote.tick()

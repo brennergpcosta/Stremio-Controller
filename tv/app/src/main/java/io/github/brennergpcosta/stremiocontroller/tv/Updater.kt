@@ -26,7 +26,7 @@ object Updater {
     private const val API = "https://api.github.com/repos/brennergpcosta/Stremio-Controller/releases/latest"
     private const val DOWNLOADS = "https://github.com/brennergpcosta/Stremio-Controller/releases/download/"
     private const val APK = "StremioControllerTV.apk"
-    private const val EVERY = 3 * 3600_000L
+    const val EVERY = 3 * 3600_000L
     private const val RETRY = 15 * 60_000L
     private const val MAX_APK = 100 shl 20
 
@@ -34,6 +34,7 @@ object Updater {
     private lateinit var app: Context
     private var onReady: () -> Unit = {}
     @Volatile private var checkedAt = 0L
+    @Volatile private var failed = false
 
     /** Baixada e conferida: só falta a pessoa confirmar na TV. */
     @Volatile var ready: Ready? = null
@@ -48,12 +49,16 @@ object Updater {
     /** Chamado de tempos em tempos e ao abrir a tela: só pergunta ao GitHub se já passou o intervalo. */
     fun check(every: Long = EVERY) {
         val now = System.currentTimeMillis()
-        if (checkedAt != 0L && now - checkedAt in 0 until every) return
+        val wait = if (failed) minOf(every, RETRY) else every // falhou: sem internet, por exemplo
+        if (checkedAt != 0L && now - checkedAt in 0 until wait) return
         checkedAt = now
         thread.execute {
-            try { find() } catch (e: IOException) {
+            try {
+                find()
+                failed = false
+            } catch (e: IOException) {
+                failed = true
                 Log.w("Updater", "atualização: ${e.message}")
-                checkedAt = System.currentTimeMillis() - EVERY + RETRY // sem internet, por exemplo
             } catch (e: RuntimeException) {
                 Log.w("Updater", "atualização: ${e.javaClass.simpleName}")
             }
