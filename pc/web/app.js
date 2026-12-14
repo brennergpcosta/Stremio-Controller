@@ -107,7 +107,7 @@ const OWN = {
     lostRetryIn: "Tento de novo sozinho em **{{s}}** s. Enquanto isso, confira:", lostRetrying: "Tentando de novo…",
     lostCheck1: "O PC está ligado e o Stremio Controller aberto (ícone perto do relógio).",
     lostCheck2: "O celular está no mesmo Wi-Fi do PC.", lostCheck3: "O endereço do PC não mudou. Se mudou, leia o QR code de novo.",
-    lostCheck1_tv: "A TV está na tomada e acorda pelo controle remoto: desligada há muito tempo, ela pode sair da rede, e aí o celular não consegue acordar. Se ela reiniciou, abra o Stremio Controller TV uma vez.",
+    lostCheck1_tv: "A TV está na tomada. Desligada há muito tempo, ela pode sair da rede: ligue pelo controle remoto. Se ela reiniciou, abra o Stremio Controller TV uma vez.",
     lostCheck2_tv: "O celular está no mesmo Wi-Fi da TV.", lostCheck3_tv: "O endereço da TV não mudou. Se mudou, leia o QR code de novo.",
     retryNow: "Tentar agora", waitTitle: "Conectando ao PC…", waitTitle_tv: "Conectando à TV…",
     closedTitle: "O Stremio está fechado no PC", closedText: "Abra o Stremio no PC, ou abra daqui com uma das contas.",
@@ -204,7 +204,7 @@ const OWN = {
     lostRetryIn: "Trying again by myself in **{{s}}** s. Meanwhile, check:", lostRetrying: "Trying again…",
     lostCheck1: "The PC is on and Stremio Controller is running (icon next to the clock).",
     lostCheck2: "The phone is on the same Wi-Fi as the PC.", lostCheck3: "The PC address didn't change. If it did, scan the QR code again.",
-    lostCheck1_tv: "The TV is plugged in and wakes with its remote: after a long time off, it may leave the network, and then the phone can't wake it. If it restarted, open Stremio Controller TV once.",
+    lostCheck1_tv: "The TV is plugged in. After a long time off, it may leave the network: turn it on with the remote. If it restarted, open Stremio Controller TV once.",
     lostCheck2_tv: "The phone is on the same Wi-Fi as the TV.", lostCheck3_tv: "The TV address didn't change. If it did, scan the QR code again.",
     retryNow: "Try now", waitTitle: "Connecting to the PC…", waitTitle_tv: "Connecting to the TV…",
     closedTitle: "Stremio is closed on the PC", closedText: "Open Stremio on the PC, or open it from here with one of the accounts.",
@@ -455,6 +455,7 @@ function connect() {
     ws = null;
     const was = authed;
     authed = false;
+    if (st.waking) { st.waking = false; wakingChanged(); }
     if (denied) { render(); return; }
     fails++;
     setConn(fails > 3 && !pcUpdated ? "off" : "wait", pcUpdated ? "pcUpdating" : fails > 3 ? "pcNotFound" : "reconnecting");
@@ -665,10 +666,11 @@ function onMessage(m) {
 
 // A TV estava com a tela apagada e está acendendo para tocar
 function wakingChanged() {
+  if (!connected()) { if (toastText === T("wakingTv")) hideToast(); return; }
   if (st.waking) { toast(T("wakingTv"), { spin: true, hold: true }); return; }
   if (opening) { opening.at = performance.now(); toast(T("openingOnPc"), { spin: true, hold: true }); }
   else if (st.player && !st.player.paused) toast(T("playingOnPc"));
-  else hideToast();
+  else if (toastText === T("wakingTv")) hideToast(); // senão, o aviso novo já está lá
 }
 
 // Avisos de quando o vídeo muda sozinho no PC (pausado pelo teclado, outro vídeo, etc.)
