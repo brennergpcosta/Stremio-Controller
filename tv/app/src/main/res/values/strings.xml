@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name" translatable="false">Stremio Controller TV</string>
+    <string name="pair_text">Scan the QR code with your phone camera. The phone must be on the same Wi-Fi as the TV.</string>
+    <string name="notif_title">Notification access</string>
+    <string name="notif_text">Lets the app see and control what Stremio is playing. It does not read your notifications. Press the button and turn on “Stremio Controller TV”.</string>
+    <string name="overlay_title">Display over other apps</string>
+    <string name="overlay_text">Optional for now. It will let your phone open movies in Stremio. Press the button and turn on “Stremio Controller TV”: it is far down the list.</string>
+    <string name="perm_on">On</string>
+    <string name="perm_off">Off</string>
+    <string name="perm_enable">Turn on</string>
+    <string name="perm_change">Open settings</string>
+    <string name="new_qr">New QR code</string>
+    <string name="new_qr_ask">Phones paired before will stop working until they scan the new code.</string>
+    <string name="no_network">The TV is not on a network</string>
+    <string name="no_settings">This TV does not have that settings screen</string>
+    <string name="status_permission">Turn on Notification access to control Stremio</string>
+    <string name="status_playing">Stremio is playing</string>
+    <string name="status_paused">Stremio is paused</string>
+    <string name="status_idle">Ready. Nothing is playing in Stremio</string>
+    <string name="status_port">Another app is using port 47800 on this TV</string>
+</resources>

@@ -5,6 +5,7 @@ Controle remoto do Stremio pelo celular, na rede de casa.
 O Stremio 5 aberto no PC (`stremio-shell-ng`, que usa WebView2) é comandado pela porta de controle do WebView2 (Chrome DevTools Protocol). Um programa no PC fica perto do relógio, acha o Stremio aberto e serve a página do controle para o celular no mesmo Wi-Fi. Nada passa por serviços de fora. No celular você navega à vontade sem mudar nada na tela do PC; só o "tocar" abre o player do próprio Stremio.
 
 - `pc/`: programa do Windows (Go, um `.exe` só, sem instalador). A página do celular fica dentro dele (`pc/web/`).
+- `tv/`: app para Android TV / Google TV (Kotlin), para controlar o Stremio que está tocando na TV. Usa a mesma página do celular.
 - `docs/`: leitor de QR code no GitHub Pages (https://brennergpcosta.github.io/Stremio-Controller/), para quando o celular não acha o PC: lê o QR pela câmera e abre o controle.
 
 ## Instalar
@@ -35,6 +36,16 @@ Se o endereço do PC na rede mudar (o roteador às vezes troca), a página avisa
 - **Iniciar com o Windows**: liga e desliga.
 - **Sair**.
 
+## Na TV (Android TV / Google TV)
+
+O app **Stremio Controller TV** deixa o celular controlar o que está tocando no Stremio da TV, sem o PC: título, capa, tempo, tocar/pausar, ±10 s, barra de tempo, velocidade e volume. Nada aparece na tela da TV quando você manda um comando. Escolher o que assistir, as legendas e o áudio continuam no controle remoto da TV.
+
+1. Baixe o `StremioControllerTV.apk` da [última release](https://github.com/brennergpcosta/Stremio-Controller/releases/latest) e instale na TV, por um gerenciador de arquivos ou pelo adb (`adb install StremioControllerTV.apk`). A TV pede para permitir apps de fontes desconhecidas.
+2. Abra o Stremio Controller TV e aperte **Ligar** em **Acesso a notificações**. É por essa permissão que o Android deixa ver e comandar o player do Stremio; o app não lê as notificações.
+3. Com o celular no mesmo Wi-Fi, leia o QR code da tela com a câmera.
+
+**Sobrepor a outros apps** é opcional por enquanto. O app não se atualiza sozinho: para atualizar, instale o `.apk` novo por cima. Algumas TVs fecham o app quando reiniciam ou quando ele é atualizado: se o celular não achar a TV, abra o Stremio Controller TV uma vez e volte para o Stremio.
+
 ## Perfis
 
 Cada instalação do Stremio é um perfil, com a sua porta: perfil A na 9222 (`stremio-shell-ng.exe`) e perfil B na 9223 (`stremio-shell-ng-2.exe`). Só um abre por vez. Para o celular conseguir abrir o perfil B, ponha o caminho do `.exe` dele em `%APPDATA%\Stremio-Controller\config.json`, campo `perfilB`.
@@ -45,4 +56,5 @@ Cada instalação do Stremio é um perfil, com a sua porta: perfil A na 9222 (`s
 - Pareamento: o QR code leva `http://<IP do PC>:47800/#k=<chave>`. A chave fica guardada no celular e nunca passa pela rede: o PC manda um desafio e o celular responde com HMAC-SHA256. "Trocar QR code" troca a chave.
 - O programa injeta `pc/page.js` na página do Stremio, que lê o estado pelo `window.core` (Continuar Assistindo, biblioteca, perfil, addons), busca dados e fontes nos addons instalados e toca pela rota `#/player/...`. Os links das fontes ficam no PC; o celular só recebe nomes.
 - Controles do player: teclas (Espaço, setas, F) e cliques nas barras de tempo e volume, enviados pela porta de controle.
+- TV: o app usa a mesma porta 47800, o mesmo pareamento e a mesma página (`pc/web/`), que esconde o que a TV não aceita. Ele lê e comanda a sessão de mídia do Stremio (`MediaController`), sem simular teclas. O `.apk` é compilado e assinado no GitHub Actions (`.github/workflows/tv.yml`).
 - `pc/teste-stremio.mjs`: o teste de viabilidade (Node 22+).

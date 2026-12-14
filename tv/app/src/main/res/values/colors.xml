@@ -1,0 +1,10 @@
+<resources>
+    <color name="bg">#0C0B14</color>
+    <color name="surface">#1B1927</color>
+    <color name="button">#2C2940</color>
+    <color name="signal">#7B5BF5</color>
+    <color name="text">#F4F2FA</color>
+    <color name="text2">#B4AFC6</color>
+    <color name="ok">#4FD18B</color>
+    <color name="warn">#F2B35A</color>
+</resources>

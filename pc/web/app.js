@@ -1,6 +1,7 @@
 /**
  * Stremio Controle (página do celular).
- * Servida pelo próprio programa do PC (Stremio Controller) na rede de casa. Os comandos e o estado
+ * Servida pelo próprio programa do PC (Stremio Controller) na rede de casa, e também pelo app da TV
+ * (tv/), que põe "tv" em __DEVICE__: aí só aparece o que a TV aceita. Os comandos e o estado
  * vão por um WebSocket direto com o PC, sem nenhum serviço de fora. A chave vem no "#k=" do QR code e
  * fica guardada neste aparelho; o PC confere com um desafio (HMAC-SHA256), então a chave não passa
  * pela rede.
@@ -8,6 +9,8 @@
 
 const PAGE_VER = "__VERSION__";
 const STORE = "strc-key";
+const TV = "__DEVICE__" === "tv"; // o programa do PC não troca este texto
+document.documentElement.classList.toggle("tv", TV);
 
 const $ = (id) => document.getElementById(id);
 
@@ -54,7 +57,18 @@ const OWN = {
     accSwitching: "Trocando de conta no PC…", accSwitched: "Conta trocada: {{name}}",
     accInvalid: "A sessão dessa conta não vale mais: entre de novo no Stremio, no PC",
     accSwitchFailed: "Não deu para trocar: {{error}}", accAddHint: "Entre com a outra conta no Stremio, no PC. Ela fica salva aqui sozinha.",
-    accForget: "Esquecer", accForgetAsk: "Esquecer {{name}} neste PC?", accNone: "Nenhuma conta salva ainda"
+    accForget: "Esquecer", accForgetAsk: "Esquecer {{name}} neste PC?", accNone: "Nenhuma conta salva ainda",
+    // App da TV: os textos acima que falam do PC, e os que no PC vêm do Stremio
+    PLAYBACK_SPEED: "Velocidade", pcNotFound_tv: "TV não encontrada", playingOnPc_tv: "Tocando na TV",
+    pickSomething_tv: "Toque algo no Stremio da TV",
+    pairTitle_tv: "Parear com a TV",
+    pairText_tv: "Na TV, abra o Stremio Controller TV e leia o QR code com a câmera do celular.",
+    deniedTitle_tv: "QR code trocado na TV",
+    deniedText_tv: "Este celular usa um QR code antigo. Na TV, abra o Stremio Controller TV e leia o código de novo.",
+    lostTitle_tv: "Não achei a TV.",
+    lostText_tv: "Confira se a TV está ligada e se o celular está no mesmo Wi-Fi dela. Se estiver tudo certo, abra o Stremio Controller TV na TV e espere alguns segundos: algumas TVs fecham o app quando reiniciam. Se o endereço da TV mudou, leia o QR code de novo.",
+    closedTitle_tv: "Falta uma permissão na TV",
+    closedText_tv: "Na TV, abra o Stremio Controller TV e ligue o \"Acesso a notificações\"."
   },
   en: {
     connecting: "Connecting…", reconnecting: "Reconnecting…", connected: "Connected", disconnected: "Disconnected",
@@ -82,7 +96,17 @@ const OWN = {
     accSwitching: "Switching account on the PC…", accSwitched: "Account switched: {{name}}",
     accInvalid: "This account's session is no longer valid: log in again in Stremio, on the PC",
     accSwitchFailed: "Could not switch: {{error}}", accAddHint: "Log in with the other account in Stremio, on the PC. It is saved here automatically.",
-    accForget: "Forget", accForgetAsk: "Forget {{name}} on this PC?", accNone: "No saved accounts yet"
+    accForget: "Forget", accForgetAsk: "Forget {{name}} on this PC?", accNone: "No saved accounts yet",
+    PLAYBACK_SPEED: "Playback speed", pcNotFound_tv: "TV not found", playingOnPc_tv: "Playing on the TV",
+    pickSomething_tv: "Play something in Stremio on the TV",
+    pairTitle_tv: "Pair with the TV",
+    pairText_tv: "On the TV, open Stremio Controller TV and scan the QR code with the phone camera.",
+    deniedTitle_tv: "QR code changed on the TV",
+    deniedText_tv: "This phone uses an old QR code. On the TV, open Stremio Controller TV and scan the code again.",
+    lostTitle_tv: "Can't find the TV.",
+    lostText_tv: "Check that the TV is on and that the phone is on the same Wi-Fi. If so, open Stremio Controller TV on the TV and wait a few seconds: some TVs close the app when they restart. If the TV address changed, scan the QR code again.",
+    closedTitle_tv: "A permission is missing on the TV",
+    closedText_tv: "On the TV, open Stremio Controller TV and turn on \"Notification access\"."
   }
 };
 const I18N_STORE = "strc-i18n";
@@ -91,7 +115,7 @@ let I18N = (() => { try { return JSON.parse(localStorage.getItem(I18N_STORE)) ||
 const ownTable = () => (/^(pt|por)/i.test(I18N.lang || "") ? OWN.pt : OWN.en);
 // Texto: do Stremio (chave dele) ou deste controle (chave própria); {{var}} trocado por vars
 function T(key, vars) {
-  let s = I18N.dict[key] ?? ownTable()[key] ?? OWN.en[key] ?? key;
+  let s = (TV ? ownTable()[key + "_tv"] : undefined) ?? I18N.dict[key] ?? ownTable()[key] ?? OWN.en[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{{${k}}}`, v);
   return s;
 }
@@ -334,7 +358,7 @@ const fmt = (s) => {
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`;
 };
 const setFill = (input) => input.style.setProperty("--p", `${(input.value - input.min) / (input.max - input.min) * 100}%`);
-const safeImg = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? u : "");
+const safeImg = (u) => (typeof u === "string" && (/^https:\/\//.test(u) || (TV && /^\/poster\/\w+$/.test(u))) ? u : "");
 
 function onMessage(m) {
   switch (m.t) {
@@ -376,7 +400,7 @@ function showVersion(ver) {
 function render() {
   const s = st.stremio;
   const on = connected();
-  $("profile").textContent = !on ? "" : s ? s.email || "Stremio" : T("stremioClosed");
+  $("profile").textContent = !on ? "" : TV ? "TV" : s ? s.email || "Stremio" : T("stremioClosed");
   renderAccounts();
   $("closedView").hidden = !on || !!s || denied;
   $("mainView").hidden = !on || !s || denied;
@@ -414,7 +438,8 @@ function renderPlayer() {
   $("btnFs").classList.toggle("on", has && !!p.fs);
   for (const b of document.querySelectorAll(".ctl .ctl-btn")) b.disabled = !has;
   $("seek").disabled = !has;
-  volEnable(has);
+  if (TV && has && p.volMax > 0 && p.volMax !== volMax) volRange(p.volMax);
+  volEnable(has && (!TV || typeof p.volume === "number")); // na TV, null é volume fixo
   if (has && !volDragging && performance.now() > volHoldUntil && typeof p.volume === "number") volFromPc(p.volume);
   $("tDur").textContent = has ? fmt(p.duration) : "0:00";
   $("popts").hidden = !has || !popts;
@@ -458,6 +483,7 @@ function tickTime() {
 // Abas e listas
 // ---------------------------------------------------------------------------------------------
 function showTab(name) {
+  if (TV) name = "ctl"; // navegar pelos catálogos ainda é só no PC
   tab = name;
   for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === name);
   for (const k of ["home", "all", "lib", "search", "ctl"]) $(`pane-${k}`).hidden = k !== name;
@@ -475,7 +501,10 @@ function showTab(name) {
     send({ c: "list", which: name });
   }
   if (name === "search" && !lastQuery) setTimeout(() => $("searchInput").focus(), 50);
-  if (name === "ctl") { send({ c: "popts" }); send({ c: "hdr" }); send({ c: "xplayer" }); }
+  if (name === "ctl") {
+    send({ c: "popts" });
+    if (!TV) { send({ c: "hdr" }); send({ c: "xplayer" }); }
+  }
 }
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-tab]");
@@ -920,8 +949,11 @@ seek.addEventListener("change", () => {
 // ---------------------------------------------------------------------------------------------
 // Volume: roda deitada (0 a 200, como o Stremio). Arrastar para os lados gira a roda; soltar com
 // força deixa ela girar mais um pouco. Os botões - e + mudam de 5 em 5 (segurar repete).
+// Na TV o volume é o da própria TV (0 ao máximo dela): passos de 1 e a roda para quando o dedo solta.
 // ---------------------------------------------------------------------------------------------
-const VOL_DEG = 2.2;       // graus da roda por ponto de volume
+let volMax = 200;
+let volDeg = 2.2;          // graus da roda por ponto de volume
+const VOL_STEP = TV ? 1 : 5;
 const RIDGE_STEP = 12;     // graus entre ranhuras
 const wheel = $("volWheel");
 const ridges = [];
@@ -935,7 +967,7 @@ let volAnim = 0;
 function drawWheel() {
   const w = wheel.clientWidth || 200;
   const r = w / 2 - 2;
-  const rot = volVal * VOL_DEG;
+  const rot = volVal * volDeg;
   for (let i = 0; i < ridges.length; i++) {
     let a = ((i * RIDGE_STEP - rot) % 360 + 540) % 360 - 180; // -180..180, 0 = de frente
     const el = ridges[i];
@@ -954,15 +986,24 @@ function drawWheel() {
   if (n !== volShown) {
     volShown = n;
     $("volNum").textContent = n;
-    $("volLevel").style.width = (n / 2) + "%";
+    $("volLevel").style.width = (n / volMax * 100) + "%";
     wheel.setAttribute("aria-valuenow", n);
   }
+}
+
+// Volume máximo da TV: ajusta a roda (menos pontos, mais graus por ponto)
+function volRange(max) {
+  volMax = max;
+  volDeg = 600 / max;
+  volShown = -1;
+  wheel.setAttribute("aria-valuemax", max);
+  drawWheel();
 }
 
 // Manda para o PC (no máximo a cada 120 ms durante o arrasto) e vibra a cada 5 pontos
 function volSet(v, { now = false } = {}) {
   const before = Math.round(volVal);
-  volVal = Math.max(0, Math.min(200, v));
+  volVal = Math.max(0, Math.min(volMax, v));
   const n = Math.round(volVal);
   if (Math.floor(n / 5) !== Math.floor(before / 5) && navigator.vibrate) navigator.vibrate(4);
   drawWheel();
@@ -1008,7 +1049,7 @@ function volEnable(on) {
     pid = null;
     wheel.classList.remove("drag");
     // Soltou com força: continua girando e vai parando
-    if (Math.abs(speed) > 0.04 && moved > 6) {
+    if (!TV && Math.abs(speed) > 0.04 && moved > 6) {
       let v = Math.max(-0.12, Math.min(0.12, speed)) * 16; // no máximo uns 20 pontos a mais
       let prev = performance.now();
       const glide = (t) => {
@@ -1016,7 +1057,7 @@ function volEnable(on) {
         prev = t;
         v *= Math.pow(0.9, dt / 16);
         volSet(volVal + v * dt / 16);
-        if (Math.abs(v) > 0.05 && volVal > 0 && volVal < 200 && !volDragging) volAnim = requestAnimationFrame(glide);
+        if (Math.abs(v) > 0.05 && volVal > 0 && volVal < volMax && !volDragging) volAnim = requestAnimationFrame(glide);
         else volSet(Math.round(volVal), { now: true });
       };
       volAnim = requestAnimationFrame(glide);
@@ -1043,7 +1084,7 @@ function volEnable(on) {
     moved += Math.abs(dx);
     // A borda da roda anda junto com o dedo: dx pixels = dx / raio radianos
     const r = Math.max(40, wheel.clientWidth / 2);
-    const dv = (dx / r) * (180 / Math.PI) / VOL_DEG;
+    const dv = (dx / r) * (180 / Math.PI) / volDeg;
     const dt = Math.max(1, t - lastT);
     lastT = t;
     speed = 0.7 * speed + 0.3 * (dv / dt);
@@ -1056,7 +1097,7 @@ function volEnable(on) {
       pid = null;
       wheel.classList.remove("drag");
       volDragging = false;
-      volStep(e.clientX < b.left + b.width / 2 ? -5 : 5);
+      volStep(e.clientX < b.left + b.width / 2 ? -VOL_STEP : VOL_STEP);
       return;
     }
     end();
@@ -1064,21 +1105,21 @@ function volEnable(on) {
   wheel.addEventListener("pointercancel", end);
   wheel.addEventListener("lostpointercapture", end);
   wheel.addEventListener("keydown", (e) => {
-    const d = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
+    const d = { ArrowLeft: -VOL_STEP, ArrowDown: -VOL_STEP, ArrowRight: VOL_STEP, ArrowUp: VOL_STEP }[e.key];
     if (d) { e.preventDefault(); volStep(d); }
   });
 }
 
 function volStep(d) {
   if (!st.player) return;
-  const base = d < 0 ? Math.ceil(volVal / 5 - 0.01) * 5 : Math.floor(volVal / 5 + 0.01) * 5;
-  const target = Math.max(0, Math.min(200, base + d));
+  const base = (d < 0 ? Math.ceil(volVal / VOL_STEP - 0.01) : Math.floor(volVal / VOL_STEP + 0.01)) * VOL_STEP;
+  const target = Math.max(0, Math.min(volMax, base + d));
   if (navigator.vibrate) navigator.vibrate(6);
   volTo(target, true);
 }
 
 // Botões - e +: tocar muda 5; segurar repete
-for (const [id, d] of [["volDown", -5], ["volUp", 5]]) {
+for (const [id, d] of [["volDown", -VOL_STEP], ["volUp", VOL_STEP]]) {
   const b = $(id);
   let hold = 0, rep = 0;
   const stop = () => { clearTimeout(hold); clearInterval(rep); };
@@ -1271,6 +1312,7 @@ $("optSheet").addEventListener("click", (e) => { if (e.target === $("optSheet"))
 setInterval(() => {
   if (tab !== "ctl" || !connected()) return;
   if (st.player) send({ c: "popts" });
+  if (TV) return;
   send({ c: "hdr" });
   send({ c: "xplayer" });
 }, 4000);
@@ -1383,7 +1425,7 @@ function renderAccountsSheet(list) {
 }
 
 $("profile").addEventListener("click", () => {
-  if (!connected() || !st.stremio) return;
+  if (TV || !connected() || !st.stremio) return;
   $("accBody").replaceChildren(spinner());
   if (!$("accSheet").open) $("accSheet").showModal();
   send({ c: "accounts" });

@@ -1,0 +1,20 @@
+<resources>
+    <string name="pair_text">Leia o QR code com a câmera do celular. O celular precisa estar no mesmo Wi-Fi da TV.</string>
+    <string name="notif_title">Acesso a notificações</string>
+    <string name="notif_text">Deixa o app ver e controlar o que o Stremio está tocando. Ele não lê suas notificações. Aperte o botão e ligue “Stremio Controller TV”.</string>
+    <string name="overlay_title">Sobrepor a outros apps</string>
+    <string name="overlay_text">Opcional por enquanto. Vai deixar o celular abrir filmes no Stremio. Aperte o botão e ligue “Stremio Controller TV”: ele fica mais para o fim da lista.</string>
+    <string name="perm_on">Ligado</string>
+    <string name="perm_off">Desligado</string>
+    <string name="perm_enable">Ligar</string>
+    <string name="perm_change">Abrir configurações</string>
+    <string name="new_qr">Trocar QR code</string>
+    <string name="new_qr_ask">Os celulares pareados antes param de funcionar até lerem o código novo.</string>
+    <string name="no_network">A TV não está em uma rede</string>
+    <string name="no_settings">Esta TV não tem essa tela de configurações</string>
+    <string name="status_permission">Ligue o Acesso a notificações para controlar o Stremio</string>
+    <string name="status_playing">O Stremio está tocando</string>
+    <string name="status_paused">O Stremio está pausado</string>
+    <string name="status_idle">Pronto. Nada tocando no Stremio</string>
+    <string name="status_port">Outro app está usando a porta 47800 nesta TV</string>
+</resources>

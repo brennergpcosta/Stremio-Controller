@@ -1,0 +1,112 @@
+package io.github.brennergpcosta.stremiocontroller.tv
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.TextView
+import android.widget.Toast
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+
+/** Única tela: o QR code para parear, as duas permissões e o que o Stremio está fazendo. */
+class MainActivity : Activity() {
+    private val handler = Handler(Looper.getMainLooper())
+    private var shownLink: String? = null
+    private val update = object : Runnable {
+        override fun run() {
+            render()
+            handler.postDelayed(this, 1000)
+        }
+    }
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        setContentView(R.layout.main)
+        Core.start(this)
+        findViewById<Button>(R.id.notifButton).setOnClickListener {
+            open(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+        }
+        findViewById<Button>(R.id.overlayButton).setOnClickListener {
+            open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+        findViewById<Button>(R.id.newQrButton).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.new_qr)
+                .setMessage(R.string.new_qr_ask)
+                .setPositiveButton(R.string.new_qr) { _, _ -> Core.changeKey(this); render() }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Core.rebind(this)
+        handler.post(update)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        handler.removeCallbacks(update)
+    }
+
+    private fun open(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.no_settings, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun render() {
+        Core.refresh()
+        val ip = LanServer.lanIp()
+        val link = ip?.let { "http://$it:${Core.PORT}/#k=${Core.key(this)}" }
+        if (link != shownLink) {
+            shownLink = link
+            findViewById<ImageView>(R.id.qr).setImageBitmap(link?.let(::qr))
+        }
+        findViewById<TextView>(R.id.address).text =
+            if (ip == null) getString(R.string.no_network) else "http://$ip:${Core.PORT}"
+
+        val notif = Core.listenerEnabled(this)
+        permission(R.id.notifState, R.id.notifButton, notif)
+        permission(R.id.overlayState, R.id.overlayButton, Settings.canDrawOverlays(this))
+
+        val status = when {
+            Core.serverError != null -> R.string.status_port
+            !notif -> R.string.status_permission
+            Core.stremioPlaying -> R.string.status_playing
+            Core.stremioActive -> R.string.status_paused
+            else -> R.string.status_idle
+        }
+        findViewById<TextView>(R.id.status).setText(status)
+    }
+
+    private fun permission(stateId: Int, buttonId: Int, on: Boolean) {
+        findViewById<TextView>(stateId).run {
+            setText(if (on) R.string.perm_on else R.string.perm_off)
+            setTextColor(getColor(if (on) R.color.ok else R.color.warn))
+        }
+        findViewById<Button>(buttonId).setText(if (on) R.string.perm_change else R.string.perm_enable)
+    }
+
+    private fun qr(text: String): Bitmap {
+        val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 2)
+        val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 720, 720, hints)
+        val px = IntArray(m.width * m.height) { if (m[it % m.width, it / m.width]) Color.BLACK else Color.WHITE }
+        return Bitmap.createBitmap(px, m.width, m.height, Bitmap.Config.ARGB_8888)
+    }
+}
