@@ -3,225 +3,315 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0c0b14">
+  <meta name="theme-color" content="#1a173e">
   <meta name="referrer" content="no-referrer">
   <title>Stremio Controle</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/maskable-192.png">
+  <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="ambient" aria-hidden="true"></div>
+  <!-- Ícones (traço) usados em vários lugares -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M9 2.5l3 2.5 3-2.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5v8"/><path d="M7 6.5a7.5 7.5 0 1 0 10 0"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9.5a13 13 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9 16.5a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".8"/></symbol>
+    <symbol id="i-subs" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 11h4M13.5 11H17M7 15h6M15.5 15H17"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-fs" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 5.5v13l9-6.5zM18 5v14"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v3M7 9h3M17 15v-3M17 15h-3"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4.5 16a8 8 0 1 1 15 0"/><path d="m12 13 3.5-4"/></symbol>
+    <symbol id="i-player" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="13" rx="2"/><path d="m10 8.5 4.5 2.5-4.5 2.5zM8 20.5h8"/></symbol>
+    <symbol id="i-hdr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/></symbol>
+    <symbol id="i-r10" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 1-7.5 5.2"/><path d="M12.5 1.8 9 5l3.5 3.2"/><text x="12" y="16" text-anchor="middle" font-size="6.5" font-weight="700" fill="currentColor" stroke="none">10</text></symbol>
+    <symbol id="i-f10" viewBox="0 0 24 24"><path d="M12 5a8 8 0 1 0 7.5 5.2"/><path d="M11.5 1.8 15 5l-3.5 3.2"/><text x="12" y="16" text-anchor="middle" font-size="6.5" font-weight="700" fill="currentColor" stroke="none">10</text></symbol>
+    <symbol id="s-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="s-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+  </svg>
 
-  <header class="top">
-    <img src="icons/icon-192.png" alt="" class="logo">
-    <div class="brand-box">
-      <span class="brand">Stremio Controle <span class="ver" id="pcVer" hidden></span></span>
-      <button class="profile" id="profile">…</button>
-    </div>
-    <button class="dev" id="devBtn"></button>
-    <button class="conn" id="conn" data-state="off"><span class="dot"></span><span id="connText"></span></button>
-  </header>
+  <!-- Seções (como as abas do Stremio) -->
+  <nav class="nav" id="tabs" aria-label="Seções" hidden>
+    <button data-tab="home" data-i18n="navHome"></button>
+    <button data-tab="lib" data-i18n="navLib"></button>
+    <button data-tab="search" data-i18n="navSearch"></button>
+  </nav>
 
-  <div class="notice" id="updNotice" role="status" hidden>
-    <p data-i18n="updatedText"></p>
+  <div class="banner" id="updNotice" role="status" hidden>
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><p data-i18n="updatedText"></p>
   </div>
 
   <!-- Só na TV: versão nova do app já baixada -->
-  <div class="notice" id="tvUpdate" role="status" hidden>
+  <div class="banner" id="tvUpdate" role="status" hidden>
     <p id="tvUpdateText"></p>
-    <button class="btn" id="tvUpdateBtn" data-i18n="updateBtn"></button>
+    <button class="btn small" id="tvUpdateBtn" data-i18n="updateBtn"></button>
   </div>
 
+  <!-- Conectando pela primeira vez -->
+  <section class="page wait" id="waitView" hidden>
+    <div class="brand" data-i18n="brand"></div>
+    <div class="wait-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 class="big" id="waitTitle"></h1>
+  </section>
+
   <!-- Sem pareamento -->
-  <section class="pair" id="pairView" hidden>
-    <h1 data-i18n="pairTitle"></h1>
-    <p data-i18n="pairText"></p>
-    <a class="btn scan-btn" href="https://brennergpcosta.github.io/Stremio-Controller/#scan" data-i18n="scanQr"></a>
+  <section class="page" id="pairView" hidden>
+    <div class="brand" data-i18n="brand"></div>
+    <div class="qr-art" aria-hidden="true">
+      <div class="qr-float">
+        <div class="qr-code"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h2v3H8zM11 0h1v2h1v3h-1V4h-1zM8 3h1v3H8zM9 6h1v2H9zM11 5h1v3h-1zM12 6h1v1h-1zM10 7h1v1h-1zM1 8h1v1H1zM4 8h1v1H4zM9 8h1v2H9zM11 8h2v1h-2zM14 8h1v3h-1zM16 8h1v1h-1zM0 9h1v2H0zM15 9h1v1h-1zM17 9h1v4h-1zM19 9h2v2h-2zM2 10h3v2H2zM6 10h2v1H6zM12 10h2v2h-2zM18 10h1v2h-1zM5 11h1v1H5zM0 12h11v1H0zM13 12h4v1h-4zM9 13h4v1H9zM14 13h2v1h-2zM18 13h1v2h-1zM20 13h1v1h-1zM12 14h3v1h-3zM19 14h1v1h-1zM13 15h1v1h-1zM15 15h5v1h-5zM9 16h1v1H9zM13 16h5v1h-5zM11 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM9 18h2v1H9zM13 18h3v1h-3zM18 18h1v1h-1zM9 19h1v2H9zM11 19h2v1h-2zM17 19h1v1h-1zM20 19h1v2h-1zM10 20h1v1h-1zM12 20h3v1h-3zM16 20h1v1h-1z"/></svg></div>
+        <span class="qk tl"></span><span class="qk tr"></span><span class="qk bl"></span><span class="qk br"></span>
+        <span class="qr-scan"></span>
+      </div>
+    </div>
+    <h1 class="big" data-i18n="pairTitle"></h1>
+    <ol class="steps">
+      <li><b>1</b><span data-i18n="pairStep1" data-html></span></li>
+      <li><b>2</b><span data-i18n="pairStep2" data-html></span></li>
+      <li><b>3</b><span data-i18n="pairStep3" data-html></span></li>
+    </ol>
+    <div class="page-foot">
+      <a class="btn glow scan-btn" href="https://brennergpcosta.github.io/Stremio-Controller/#scan"><svg class="i"><use href="#i-qr"/></svg><span data-i18n="scanQr"></span></a>
+      <p class="hint" data-i18n="pairHint"></p>
+    </div>
   </section>
 
   <!-- A chave mudou no PC ("Trocar QR code") -->
-  <section class="pair" id="deniedView" hidden>
-    <h1 data-i18n="deniedTitle"></h1>
-    <p data-i18n="deniedText"></p>
-    <a class="btn scan-btn" href="https://brennergpcosta.github.io/Stremio-Controller/#scan" data-i18n="scanQr"></a>
+  <section class="page" id="deniedView" hidden>
+    <div class="brand" data-i18n="brand"></div>
+    <div class="state-art" aria-hidden="true"><span class="art-ring amber"><svg class="i"><use href="#i-qr"/></svg></span></div>
+    <h1 class="big" data-i18n="deniedTitle"></h1>
+    <p class="lead" data-i18n="deniedText"></p>
+    <div class="page-foot">
+      <a class="btn glow scan-btn" href="https://brennergpcosta.github.io/Stremio-Controller/#scan"><svg class="i"><use href="#i-qr"/></svg><span data-i18n="scanQr"></span></a>
+    </div>
   </section>
 
   <!-- Sem resposta do PC -->
-  <div class="notice" id="lostView" role="status" hidden>
-    <p><strong data-i18n="lostTitle"></strong></p>
-    <p data-i18n="lostText"></p>
-    <a class="btn scan-btn" href="https://brennergpcosta.github.io/Stremio-Controller/#scan" data-i18n="scanQr"></a>
-  </div>
+  <section class="page" id="lostView" hidden>
+    <div class="brand" data-i18n="brand"></div>
+    <div class="ping" aria-hidden="true"><i></i><i></i><i></i><span><svg class="i"><use href="#i-pc" class="dev-icon"/></svg></span></div>
+    <h1 class="big" data-i18n="lostTitle"></h1>
+    <p class="lead" role="status" id="lostRetry"></p>
+    <ul class="checks">
+      <li><svg class="i"><use href="#i-power"/></svg><span data-i18n="lostCheck1"></span></li>
+      <li><svg class="i"><use href="#i-wifi"/></svg><span data-i18n="lostCheck2"></span></li>
+      <li><svg class="i"><use href="#i-qr"/></svg><span data-i18n="lostCheck3"></span></li>
+    </ul>
+    <div class="two-btns">
+      <button class="btn" id="retryNow" data-i18n="retryNow"></button>
+      <a class="btn ghost scan-btn" href="https://brennergpcosta.github.io/Stremio-Controller/#scan" data-i18n="scanQr"></a>
+    </div>
+  </section>
 
   <!-- Stremio fechado no PC -->
-  <section class="closed" id="closedView" hidden>
-    <h2 data-i18n="closedTitle"></h2>
-    <p data-i18n="closedText"></p>
-    <div class="closed-btns" id="closedBtns"></div>
+  <section class="page" id="closedView" hidden>
+    <div class="brand" data-i18n="brand"></div>
+    <div class="sleep" aria-hidden="true">
+      <svg viewBox="0 0 96 72"><rect x="4" y="4" width="76" height="48" rx="8"/><path d="M28 68h28M42 52v16"/><path d="M30 30q6 5 12 0M46 30q6 5 12 0" stroke-width="3.5"/></svg>
+      <span class="z1">z</span><span class="z2">z</span>
+    </div>
+    <h1 class="big" data-i18n="closedTitle"></h1>
+    <p class="lead" data-i18n="closedText"></p>
+    <div class="open-list" id="closedBtns"></div>
   </section>
 
   <main id="mainView" hidden>
-    <!-- Mini player: aparece nas listas quando algo toca -->
-    <button class="mini" id="mini" hidden>
-      <span class="mini-icon" id="miniIcon"></span>
-      <span class="mini-text"><span class="mini-title" id="miniTitle"></span><span class="mini-time" id="miniTime"></span></span>
-      <span class="mini-go"><span data-i18n="STREMIO_TV_REMOTE"></span> ›</span>
-    </button>
-
     <!-- Na TV: os catálogos precisam da conta do Stremio -->
-    <section class="pair" id="loginView" hidden>
-      <h1 data-i18n="loginTitle"></h1>
-      <p data-i18n="loginText"></p>
-      <button class="btn" id="loginBtn" data-i18n="login"></button>
+    <section class="page in-main" id="loginView" hidden>
+      <div class="state-art" aria-hidden="true"><span class="art-ring"><svg class="i"><use href="#i-tv"/></svg></span></div>
+      <h1 class="big" data-i18n="loginTitle"></h1>
+      <p class="lead" data-i18n="loginText"></p>
+      <button class="btn glow" id="loginBtn" data-i18n="login"></button>
     </section>
 
     <section class="pane" id="pane-home"><div id="homeRows"></div></section>
-    <!-- "Ver tudo" de uma seção da Home -->
+
+    <!-- "Ver tudo" de uma seção do Início -->
     <section class="pane" id="pane-all" hidden>
       <div class="all-head">
-        <button class="all-back" id="allBack" aria-label="Voltar">‹</button>
-        <div class="all-title" id="allTitle"></div>
+        <button class="round" id="allBack" data-i18n-label="BACK"><svg class="i"><use href="#i-back"/></svg></button>
+        <h2 class="all-title" id="allTitle"></h2>
       </div>
       <div class="grid" id="grid-all"></div>
       <div class="all-more" id="allMore"></div>
     </section>
-    <section class="pane" id="pane-lib" hidden><div class="grid" id="grid-lib"></div></section>
-    <section class="pane" id="pane-search" hidden>
-      <form class="search" id="searchForm">
-        <input type="search" id="searchInput" data-i18n-ph="SEARCH" enterkeyhint="search" autocomplete="off">
-      </form>
-      <div class="grid" id="grid-search"></div>
+
+    <section class="pane" id="pane-lib" hidden>
+      <div class="lib-bar">
+        <div class="chips" id="libChips">
+          <button class="chip" data-type="" aria-pressed="true" data-i18n="ALL_ADDONS"></button>
+          <button class="chip" data-type="movie" aria-pressed="false" data-i18n="TYPE_movie"></button>
+          <button class="chip" data-type="series" aria-pressed="false" data-i18n="TYPE_series"></button>
+        </div>
+        <button class="sort" id="libSort"><span id="libSortText"></span><svg class="i"><use href="#i-down"/></svg></button>
+      </div>
+      <div class="grid" id="grid-lib"></div>
     </section>
 
-    <section class="pane ctl" id="pane-ctl" hidden>
-      <img class="ctl-poster" id="ctlPoster" alt="">
-      <div class="ctl-title" id="ctlTitle"></div>
-      <div class="ctl-sub" id="ctlSub"></div>
-      <div class="seek">
-        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição">
-        <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    <section class="pane" id="pane-search" hidden>
+      <form class="search" id="searchForm" role="search">
+        <svg class="i"><use href="#i-search"/></svg>
+        <input type="search" id="searchInput" data-i18n-ph="searchPh" enterkeyhint="search" autocomplete="off">
+        <button type="button" class="round flat" id="searchClear" data-i18n-label="searchClear" hidden><svg class="i"><use href="#i-x"/></svg></button>
+        <span class="search-load" aria-hidden="true"><i></i></span>
+      </form>
+      <div id="searchRecent"></div>
+      <div id="grid-search"></div>
+    </section>
+  </main>
+
+  <!-- Barra de baixo: o que está tocando, play/pausa, tela (PC ou TV) e conta -->
+  <footer class="bar" id="bar" hidden>
+    <button class="now" id="nowBtn" data-i18n-label="openCtl">
+      <span class="now-t" id="nowTitle"></span>
+      <span class="now-s"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="nowSub"></span></span>
+    </button>
+    <div class="bar-r">
+      <button class="bar-b" id="devBtn">
+        <svg class="i"><use href="#i-pc" class="dev-icon"/></svg><span id="devLabel"></span><i class="led" id="devLed"></i>
+      </button>
+      <button class="bar-b" id="accBtn">
+        <span class="av-s" id="accAv"></span><span id="accLabel"></span>
+      </button>
+    </div>
+    <button class="play" id="btnPlay" data-i18n-label="playPause" disabled>
+      <svg class="ring" viewBox="0 0 90 90" aria-hidden="true"><g transform="rotate(-90 45 45)"><circle cx="45" cy="45" r="41" class="ring-bg"/><circle cx="45" cy="45" r="41" class="ring-fg" id="barArc" pathLength="1000"/></g><circle cx="45" cy="45" r="41" class="ring-spin" pathLength="100"/></svg>
+      <svg class="ico i-play"><use href="#s-play"/></svg><svg class="ico i-pause"><use href="#s-pause"/></svg>
+    </button>
+  </footer>
+
+  <!-- Detalhe: temporadas, episódios e fontes -->
+  <section class="layer" id="detail" role="dialog" aria-modal="true" hidden>
+    <div class="d-head" id="dHead">
+      <span class="hl" id="dLetter" aria-hidden="true"></span>
+      <img class="d-poster" id="dPoster" alt="">
+      <button class="round dark" data-close data-i18n-label="BACK"><svg class="i"><use href="#i-back"/></svg></button>
+      <button class="pill-btn" id="dResume" hidden><svg class="ico"><use href="#s-play"/></svg><span id="dResumeText"></span></button>
+      <h1 class="d-title" id="dTitle"></h1>
+      <p class="d-sub" id="dSub"></p>
+    </div>
+    <div class="d-body" id="dBody"></div>
+  </section>
+
+  <!-- Onde assistir (PC ou TV) e contas do Stremio -->
+  <section class="layer" id="telas" role="dialog" aria-modal="true" hidden>
+    <div class="t-wrap">
+      <button class="round dark" data-close data-i18n-label="BACK"><svg class="i"><use href="#i-back"/></svg></button>
+      <div class="t-h"><h2 data-i18n="whereWatch"></h2><button class="edit" id="devEdit" data-i18n="edit"></button></div>
+      <div id="devBody"></div>
+      <a class="t-add scan-btn" href="https://brennergpcosta.github.io/Stremio-Controller/#scan"><svg class="i"><use href="#i-qr"/></svg><span data-i18n="devAdd"></span></a>
+      <div class="t-h acc-h"><h2 id="accTitle"></h2><button class="edit" id="accEdit" data-i18n="edit"></button></div>
+      <div class="accs" id="accBody"></div>
+      <p class="hint" id="accHint"></p>
+      <p class="ver" id="pcVer"></p>
+    </div>
+  </section>
+
+  <!-- Controle -->
+  <section class="layer ctl" id="ctl" role="dialog" aria-modal="true" hidden>
+    <span class="hl" id="ctlLetter" aria-hidden="true"></span>
+    <img class="ctl-poster" id="ctlPoster" alt="">
+    <header class="ctl-top">
+      <button class="round dk" data-close data-i18n-label="closeCtl"><svg class="i"><use href="#i-down"/></svg></button>
+      <span class="ctl-state"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="ctlState"></span></span>
+      <button class="round dk dev-round" id="ctlDev"><svg class="i"><use href="#i-pc" class="dev-icon"/></svg><i class="led" id="ctlLed"></i></button>
+    </header>
+    <div class="ctl-main">
+      <div class="ctl-titles">
+        <h1 class="ctl-title" id="ctlTitle"></h1>
+        <p class="ctl-sub" id="ctlSub"></p>
+      </div>
+      <div class="ctl-time">
+        <div class="times"><span class="t-cur" id="tCur">0:00</span><span class="t-dur" id="tDur"></span></div>
+        <input type="range" class="seek" id="seek" min="0" max="1000" value="0" data-i18n-label="position">
       </div>
       <div class="controls">
-        <button class="ctl-btn" data-cmd="back" aria-label="Voltar 10 segundos"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="16.2" text-anchor="middle" font-size="6.5" font-weight="700">10</text></svg></button>
-        <button class="ctl-btn big" id="btnPlay" data-cmd="toggle" aria-label="Tocar ou pausar">
-          <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg>
-          <svg viewBox="0 0 24 24" class="i-pause"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        <button class="rb dk" data-cmd="back" data-i18n-label="back10"><svg class="i"><use href="#i-r10"/></svg></button>
+        <button class="play big" id="btnPlay2" data-cmd="toggle" data-i18n-label="playPause">
+          <svg class="ring" viewBox="0 0 118 118" aria-hidden="true"><g transform="rotate(-90 59 59)"><circle cx="59" cy="59" r="54.3" class="ring-fg" id="ctlArc" pathLength="1000"/></g></svg>
+          <svg class="ico i-play"><use href="#s-play"/></svg><svg class="ico i-pause"><use href="#s-pause"/></svg>
         </button>
-        <button class="ctl-btn" data-cmd="fwd" aria-label="Avançar 10 segundos"><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="16.2" text-anchor="middle" font-size="6.5" font-weight="700">10</text></svg></button>
+        <button class="rb dk" data-cmd="fwd" data-i18n-label="fwd10"><svg class="i"><use href="#i-f10"/></svg></button>
       </div>
       <!-- Volume: roda deitada. Tocar no - ou + muda de 5 em 5; arrastar a roda gira e muda aos poucos -->
       <div class="vol">
-        <button class="vw-step" id="volDown" aria-label="Diminuir volume"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button>
+        <button class="round dk" id="volDown" data-i18n-label="volDown"><svg class="i"><use href="#i-minus"/></svg></button>
         <div class="vw-col">
-          <div class="vwheel off" id="volWheel" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="200" aria-valuenow="100">
-            <div class="vw-edge"><div class="vw-ridges" id="volRidges"></div></div>
-            <div class="vw-top"><i class="vw-dot" id="volDot"></i></div>
+          <div class="vwheel dk off" id="volWheel" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="200" aria-valuenow="100">
+            <div class="vw-ridges" id="volRidges"></div>
+            <i class="vw-dot" id="volDot"></i>
           </div>
           <div class="vw-meta">
-            <svg viewBox="0 0 24 24" class="vol-icon"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+            <svg class="i"><use href="#i-vol"/></svg>
             <span class="vw-level"><i id="volLevel"></i></span>
             <span class="vol-num" id="volNum">100</span>
           </div>
         </div>
-        <button class="vw-step" id="volUp" aria-label="Aumentar volume"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
-        <button class="ctl-btn small pc-only" id="btnFs" aria-label="Tela cheia no PC">
-          <svg viewBox="0 0 24 24" class="i-fs"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-          <svg viewBox="0 0 24 24" class="i-fs-exit"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
-        </button>
+        <button class="round dk" id="volUp" data-i18n-label="volUp"><svg class="i"><use href="#i-plus"/></svg></button>
       </div>
-      <!-- HDR do Windows no monitor do Stremio -->
-      <button class="hdr-row pc-only" id="hdrRow" hidden>
-        <span class="hdr-l"><b>HDR</b><span id="hdrSub" data-i18n="hdrSub"></span></span>
-        <span class="switch" id="hdrSwitch" role="switch" aria-checked="false"><i></i></span>
-      </button>
-      <!-- Player externo das Configurações do Stremio (vale para o próximo vídeo) -->
-      <button class="hdr-row pc-only" id="xplayerRow" hidden>
-        <span class="hdr-l"><b id="xplayerTitle"></b><span id="xplayerVal"></span></span>
-        <svg viewBox="0 0 24 24" class="row-chev"><path d="M10 6 8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6z"/></svg>
-      </button>
-      <!-- Opções do player do Stremio: as mesmas dos menus dele -->
-      <div class="popts" id="popts" hidden>
-        <div class="popt-btns pc-only">
-          <button class="popt" id="btnSubs"><svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM5 12h3v2H5v-2zm9 6H5v-2h9v2zm5 0h-3v-2h3v2zm0-4h-9v-2h9v2z"/></svg><span class="popt-l" data-i18n="SUBTITLES"></span><span class="popt-v" id="subsVal"></span></button>
-          <button class="popt" id="btnAudio"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg><span class="popt-l" data-i18n="AUDIO"></span><span class="popt-v" id="audioVal"></span></button>
-          <button class="popt" id="btnScale"><svg viewBox="0 0 24 24"><path d="M19 12h-2v3h-3v2h5v-5zM7 9h3V7H5v5h2V9zm14-6H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H3V5h18v14z"/></svg><span class="popt-l" id="scaleVal"></span></button>
-          <button class="popt" id="btnNext" hidden><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg><span class="popt-l" data-i18n="PLAYER_NEXT_VIDEO"></span><span class="popt-v" id="nextVal"></span></button>
-        </div>
-        <!-- Na TV: pelos menus do próprio Stremio -->
-        <div class="popt-btns tv-only">
-          <button class="popt" data-menu="subs"><svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM5 12h3v2H5v-2zm9 6H5v-2h9v2zm5 0h-3v-2h3v2zm0-4h-9v-2h9v2z"/></svg><span class="popt-l" data-i18n="SUBTITLES"></span><span class="popt-v"></span></button>
-          <button class="popt" data-menu="audio"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg><span class="popt-l" data-i18n="AUDIO"></span><span class="popt-v"></span></button>
-          <button class="popt" data-menu="player"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 14H3V5h18v12zM9 8v6l6-3-6-3z"/></svg><span class="popt-l" data-i18n="menuPlayer"></span><span class="popt-v"></span></button>
-        </div>
-        <!-- Velocidade como no player do Stremio: valor, slider (0,1x a 4x) e atalhos -->
-        <div class="speed-box">
-          <div class="popt-title" data-i18n="PLAYBACK_SPEED"></div>
-          <div class="speed-val" id="speedVal">1x</div>
-          <input type="range" id="speedSlider" min="0.1" max="4" step="0.05" value="1" aria-label="Playback speed">
-          <div class="speeds" id="speeds"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <nav class="tabs" id="tabs" hidden>
-    <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span data-i18n="Board"></span></button>
-    <button data-tab="lib"><svg viewBox="0 0 24 24"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg><span data-i18n="Library"></span></button>
-    <button data-tab="search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16a6.47 6.47 0 0 0 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><span data-i18n="SEARCH"></span></button>
-    <button data-tab="ctl"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 14H3V5h18v12zM10 7.5v7l5.5-3.5z"/></svg><span data-i18n="STREMIO_TV_REMOTE"></span></button>
-  </nav>
-
-  <!-- Detalhe: temporadas, episódios e fontes -->
-  <dialog class="sheet" id="sheet" aria-label="Detalhes">
-    <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <img id="sheetPoster" alt="">
-      <div>
-        <div class="sheet-title" id="sheetTitle"></div>
-        <div class="sheet-sub" id="sheetSub"></div>
+      <!-- Opções do player: as mesmas dos menus do Stremio, mais tela cheia, HDR e player externo no PC -->
+      <div class="ctl-chips" id="ctlChips">
+        <button class="chip dk pc-only" id="btnSubs" hidden><svg class="i"><use href="#i-subs"/></svg><span data-i18n="SUBTITLES"></span> <em id="subsVal"></em></button>
+        <button class="chip dk pc-only" id="btnAudio" hidden><svg class="i"><use href="#i-audio"/></svg><span data-i18n="AUDIO"></span> <em id="audioVal"></em></button>
+        <button class="chip dk tv-only" data-menu="subs"><svg class="i"><use href="#i-subs"/></svg><span data-i18n="SUBTITLES"></span> <em></em></button>
+        <button class="chip dk tv-only" data-menu="audio"><svg class="i"><use href="#i-audio"/></svg><span data-i18n="AUDIO"></span> <em></em></button>
+        <button class="chip dk pc-only" id="btnFs" aria-pressed="false"><svg class="i"><use href="#i-fs"/></svg><span data-i18n="fullscreen"></span></button>
+        <button class="chip dk" id="btnSpeed" hidden><svg class="i"><use href="#i-speed"/></svg><span data-i18n="speedShort"></span> <em id="speedChip"></em></button>
+        <button class="chip dk tv-only" data-menu="player"><svg class="i"><use href="#i-player"/></svg><span data-i18n="menuPlayer"></span> <em></em></button>
+        <button class="chip dk pc-only" id="btnScale" hidden><svg class="i"><use href="#i-scale"/></svg><span id="scaleVal"></span></button>
+        <button class="chip dk pc-only" id="btnNext" hidden><svg class="i"><use href="#i-next"/></svg><span data-i18n="nextShort"></span> <em id="nextVal"></em></button>
+        <!-- HDR do Windows no monitor do Stremio -->
+        <button class="chip dk pc-only" id="hdrRow" aria-pressed="false" hidden><svg class="i"><use href="#i-hdr"/></svg><span>HDR</span> <em id="hdrVal"></em></button>
+        <!-- Player externo das Configurações do Stremio (vale para o próximo vídeo) -->
+        <button class="chip dk pc-only" id="xplayerRow" hidden><svg class="i"><use href="#i-player"/></svg><span id="xplayerTitle"></span> <em id="xplayerVal"></em></button>
       </div>
     </div>
-    <div class="sheet-body" id="sheetBody"></div>
-  </dialog>
+  </section>
 
-  <!-- Contas do Stremio salvas no PC (ou na TV) -->
-  <dialog class="sheet" id="accSheet" aria-label="Contas">
+  <!-- Velocidade como no player do Stremio: valor, slider (0,1x a 4x) e atalhos -->
+  <dialog class="sheet" id="speedSheet">
     <div class="sheet-grip" aria-hidden="true"></div>
-    <h2 class="opt-h" data-i18n="accounts"></h2>
-    <div class="sheet-body" id="accBody"></div>
-    <button class="btn acc-add" id="accAdd" data-i18n="accAdd"></button>
-    <p class="acc-hint" data-i18n="accHint"></p>
-  </dialog>
-
-  <!-- Trocar entre PC e TV -->
-  <dialog class="sheet" id="devSheet" aria-label="Aparelhos">
-    <div class="sheet-grip" aria-hidden="true"></div>
-    <h2 class="opt-h" data-i18n="devices"></h2>
-    <div class="sheet-body" id="devBody"></div>
-    <a class="btn scan-btn dev-add" href="https://brennergpcosta.github.io/Stremio-Controller/#scan" data-i18n="devAdd"></a>
-    <p class="acc-hint" data-i18n="devHint"></p>
+    <h2 class="sheet-h" data-i18n="PLAYBACK_SPEED"></h2>
+    <div class="speed-val" id="speedVal">1x</div>
+    <input type="range" class="seek light" id="speedSlider" min="0.1" max="4" step="0.05" value="1" data-i18n-label="PLAYBACK_SPEED">
+    <div class="chips wrap" id="speeds"></div>
   </dialog>
 
   <!-- Entrar na conta do Stremio pela TV -->
-  <dialog class="sheet" id="loginSheet" aria-label="Entrar no Stremio">
+  <dialog class="sheet" id="loginSheet">
     <div class="sheet-grip" aria-hidden="true"></div>
-    <h2 class="opt-h" data-i18n="loginTitle"></h2>
-    <p data-i18n="loginOpenText"></p>
-    <a class="btn login-link" id="loginLink" target="_blank" rel="noopener noreferrer" data-i18n="login"></a>
-    <p class="acc-hint" id="loginCode"></p>
-    <div class="spinner"></div>
+    <h2 class="sheet-h" data-i18n="loginTitle"></h2>
+    <p class="lead" data-i18n="loginOpenText"></p>
+    <a class="btn glow login-link" id="loginLink" target="_blank" rel="noopener noreferrer" data-i18n="login"></a>
+    <p class="code" id="loginCode"></p>
+    <div class="dots center" aria-hidden="true"><i></i><i></i><i></i></div>
   </dialog>
 
-  <!-- Legendas e áudio -->
-  <dialog class="sheet" id="optSheet" aria-label="Opções">
+  <!-- Legendas, áudio, player (TV) e player externo (PC) -->
+  <dialog class="sheet" id="optSheet">
     <div class="sheet-grip" aria-hidden="true"></div>
-    <h2 class="opt-h" id="optTitle"></h2>
+    <h2 class="sheet-h" id="optTitle"></h2>
     <div class="sheet-body" id="optBody"></div>
   </dialog>
 
-  <div class="toast" id="toast" role="status"></div>
+  <!-- Aviso discreto: o que o app acabou de fazer -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js" type="module"></script>
 </body>
 </html>

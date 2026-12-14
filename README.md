@@ -22,11 +22,13 @@ Se o endereço do PC na rede mudar (o roteador às vezes troca), a página avisa
 
 ## No celular
 
-- **Board**: as mesmas seções do Board do Stremio (Continuar assistindo, catálogos dos addons), com "Ver tudo".
-- **Biblioteca** e **Busca** (enquanto digita).
-- Temporadas e episódios como no Stremio (assistido, em breve, progresso), fontes com filtro por addon.
-- **Controle**: tocar/pausar, ±10 s, barra de tempo, volume, tela cheia, legendas (idioma, variante, atraso, tamanho, posição), áudio, velocidade, escala e próximo episódio.
-- **Contas**: tocar no e-mail do topo troca a conta do Stremio no PC. As sessões ficam salvas só no PC, criptografadas (DPAPI do Windows).
+- **Início**: as mesmas seções do Board do Stremio (Continuar assistindo, catálogos dos addons), com "Ver tudo".
+- **Biblioteca** (filmes, séries, recentes ou A a Z) e **Buscar** (enquanto digita, com as buscas recentes guardadas só no celular).
+- Temporadas e episódios como no Stremio (assistido, em breve, progresso); as fontes abrem embaixo do episódio, com filtro por addon.
+- **Barra de baixo**: o que está tocando, o botão redondo de tocar/pausar (o anel mostra quanto do vídeo já foi), a tela em uso (PC ou TV) e a conta. Um aviso pequeno logo acima dela conta o que o app acabou de fazer.
+- **Controle** (toque no que está tocando): tocar/pausar, ±10 s, barra de tempo, volume, tela cheia, legendas (idioma, variante, atraso, tamanho, posição), áudio, velocidade, escala, próximo episódio, HDR e player externo.
+- **Onde assistir e contas** (botões PC/TV e da conta na barra de baixo): troca entre PC e TV e troca a conta do Stremio no PC. As sessões ficam salvas só no PC, criptografadas (DPAPI do Windows).
+- Visual próprio ("Cartaz"), com as fontes Bricolage Grotesque e Hanken Grotesk (SIL Open Font License, em `pc/web/fonts/`) embutidas no programa.
 - Mesmo idioma do Stremio (usa as traduções dele).
 
 ## Ícone perto do relógio
@@ -48,7 +50,7 @@ O app **Stremio Controller TV** deixa o celular escolher o que assistir no Strem
 
 **Áudio, legenda e player** (opcional): ligue também **Acessibilidade**. O Stremio da TV não oferece essas opções a outros apps, então o celular usa os menus dele: cada troca pausa o vídeo, abre o menu na TV por um instante, fecha e volta a tocar. Precisa do Android 12 ou mais novo na TV. Atraso e tamanho da legenda continuam só no controle remoto. O app só olha a tela do Stremio, e só quando o celular pede. O Stremio não informa qual opção está em uso: a marca no celular mostra a última escolha feita por ele.
 
-**Trocar entre PC e TV**: o botão **PC**/**TV** no topo da página. Para juntar os dois, toque nele, em "Adicionar PC ou TV", e leia o QR code do outro.
+**Trocar entre PC e TV**: o botão **PC**/**TV** na barra de baixo da página. Para juntar os dois, toque nele, em "Adicionar outra tela pelo QR code", e leia o QR code do outro.
 
 **Atualização**: o app baixa a versão nova sozinho e avisa no celular e na tela dele. O Android sempre pede a confirmação na TV; no fim, escolha **Abrir**. Na primeira vez, a TV pede para permitir que o Stremio Controller TV instale apps.
 

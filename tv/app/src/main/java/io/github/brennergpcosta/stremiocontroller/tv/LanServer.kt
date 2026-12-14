@@ -215,7 +215,7 @@ class LanServer(
         private val TYPES = mapOf(
             "html" to "text/html; charset=utf-8", "js" to "text/javascript; charset=utf-8",
             "css" to "text/css; charset=utf-8", "png" to "image/png",
-            "webmanifest" to "application/manifest+json",
+            "webmanifest" to "application/manifest+json", "woff2" to "font/woff2", "txt" to "text/plain; charset=utf-8",
         )
 
         /** Só a rede de casa: loopback, IPs privados e link-local. */

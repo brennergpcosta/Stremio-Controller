@@ -3,36 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0c0b14">
+  <meta name="theme-color" content="#1a173e">
   <meta name="referrer" content="no-referrer">
   <title>Stremio Controle</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
+  <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #0c0b14; color: #f1f1f4; font: 16px/1.5 "Segoe UI", Roboto, system-ui, sans-serif; text-align: center; }
-    .box { width: min(460px, 100%); padding: 24px 16px; box-sizing: border-box; }
-    h1 { font-size: 21px; margin: 0 0 6px; }
-    p { color: #a9a8b8; margin: 8px 0; }
-    .btn { display: block; width: 100%; border: 0; border-radius: 999px; padding: 13px 18px; margin-top: 12px; font: inherit; font-weight: 600; background: #7b5bf5; color: #fff; text-decoration: none; box-sizing: border-box; }
-    .btn.ghost { background: rgba(255, 255, 255, 0.1); color: #f1f1f4; }
-    .cam { position: relative; margin: 14px auto 0; width: 100%; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: #000; }
+    /* Visual "Cartaz", o mesmo da página do controle (pc/web/style.css) */
+    @font-face { font-family: "Bricolage"; font-weight: 600 800; font-display: swap; src: url(fonts/bricolage-latin.woff2) format("woff2"); }
+    @font-face { font-family: "Hanken"; font-weight: 400 700; font-display: swap; src: url(fonts/hanken-latin.woff2) format("woff2"); }
+    :root { color-scheme: dark; --bg: #1a173e; --ink: #120f2e; --card: #25215a; --raise: #332d78; --muted: #7f78b8; --text: #f5eedc; --text-2: #c3bcd9; --go: #22b365; --go-2: #5fe0a0; --amber: #ffb03a; --line: rgba(255, 255, 255, .09); --ease: cubic-bezier(.2, .8, .2, 1); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text); font: 15px/1.4 "Hanken", system-ui, "Segoe UI", Roboto, sans-serif; }
+    .box { width: min(460px, 100%); margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; min-height: 100dvh; }
+    .brand { font-family: "Bricolage", system-ui, sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--muted); }
+    h1 { font-family: "Bricolage", system-ui, sans-serif; font-size: 44px; font-weight: 800; letter-spacing: -.025em; line-height: .95; margin: 28px 0 12px; animation: rise .6s var(--ease) both; }
+    p { margin: 0; }
+    #text { color: var(--text-2); font-size: 15.5px; margin-bottom: 22px; animation: rise .6s .08s var(--ease) both; }
+    button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; }
+    .btn { width: 100%; height: 56px; border-radius: 28px; background: var(--go); color: var(--ink); font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform .15s var(--ease); }
+    .btn:active, .dv:active { transform: scale(.97); }
+    .btn.ghost { background: none; color: var(--text); box-shadow: inset 0 0 0 1.5px rgba(245, 238, 220, .45); }
+    .btn.glow { animation: glow 2.6s ease-out infinite; }
+    #devices { display: flex; flex-direction: column; margin-bottom: 18px; }
+    .dev { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); animation: rise .5s var(--ease) both; }
+    .dev:last-child { border-bottom: 1px solid var(--line); }
+    .dv { flex: 1; min-width: 0; min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 12px; transition: transform .15s var(--ease); }
+    .dv b { display: block; font-family: "Bricolage", system-ui, sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+    .dv small { display: block; margin-top: 6px; font-size: 13px; color: var(--text-2); }
+    .dv .go { width: 44px; height: 44px; border-radius: 50%; background: var(--go); color: var(--ink); display: grid; place-items: center; flex: none; }
+    .x { width: 44px; height: 44px; border-radius: 50%; background: var(--raise); display: grid; place-items: center; flex: none; font-size: 20px; }
+    svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .cam { position: relative; margin: 18px auto 0; width: 100%; aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: #000; animation: pop .4s var(--ease) both; }
     .cam video { width: 100%; height: 100%; object-fit: cover; }
-    .cam::after { content: ""; position: absolute; inset: 18%; border: 3px solid rgba(255, 255, 255, 0.85); border-radius: 16px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35); }
-    .msg { min-height: 1.5em; color: #ffa53d; }
-    .dev { display: flex; gap: 8px; margin-top: 12px; }
-    .dev .btn { margin-top: 0; }
-    .dev small { display: block; font-weight: 400; opacity: 0.75; }
-    .dev .x { flex: none; width: 50px; padding: 0; font-size: 20px; }
+    .cam::after { content: ""; position: absolute; inset: 18%; border: 4px solid var(--go-2); border-radius: 18px; box-shadow: 0 0 0 999px rgba(18, 15, 46, .45); }
+    .cam::before { content: ""; position: absolute; left: 20%; right: 20%; top: 20%; height: 4px; border-radius: 2px; background: var(--go); box-shadow: 0 0 16px 4px rgba(34, 179, 101, .6); z-index: 1; animation: scan 2.6s ease-in-out infinite; }
+    .msg { min-height: 1.4em; color: var(--amber); margin-top: 14px; font-weight: 600; }
+    #help { margin-top: auto; padding-top: 18px; font-size: 13px; color: var(--text-2); text-align: center; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes pop { from { opacity: 0; transform: scale(.95); } }
+    @keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(34, 179, 101, .5); } 70%, 100% { box-shadow: 0 0 0 16px rgba(34, 179, 101, 0); } }
+    @keyframes scan { 0%, 100% { top: 20%; } 50% { top: 79%; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
     [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <div class="box">
+    <div class="brand">Stremio Controle</div>
     <h1 id="title"></h1>
     <p id="text"></p>
     <div id="devices"></div>
-    <button class="btn ghost" id="scan"></button>
+    <button class="btn glow" id="scan"></button>
     <div class="cam" id="cam" hidden><video id="video" playsinline muted></video></div>
     <p class="msg" id="msg"></p>
     <p id="help"></p>
@@ -45,7 +68,7 @@
     // depois do "#" do endereço, que o navegador não manda pela rede (ver "Aparelhos" em pc/web/app.js).
     const pt = /^pt/i.test(navigator.language || "");
     const L = pt ? {
-      title: "Stremio Controle",
+      title: "Abrir o controle",
       text: "Leia o QR code do Stremio Controller, com o celular no mesmo Wi-Fi. No PC: ícone perto do relógio → Mostrar QR code. Na TV: abra o Stremio Controller TV.",
       scan: "Ler QR code", open: "Abrir", stop: "Parar a câmera", forget: "Tirar da lista", forgetAsk: "Tirar {{name}} da lista deste celular?",
       help: "Dica: adicione esta página à tela inicial. Ela guarda o PC e a TV e abre o que você escolher. Se o endereço de um deles mudar, é só ler o QR de novo.",
@@ -53,7 +76,7 @@
       noCamera: "Não deu para abrir a câmera. Permita o acesso à câmera e tente de novo.",
       notOurs: "Este QR code não é do Stremio Controller."
     } : {
-      title: "Stremio Remote",
+      title: "Open the remote",
       text: "Scan the Stremio Controller QR code, with the phone on the same Wi-Fi. On the PC: icon next to the clock → Mostrar QR code. On the TV: open Stremio Controller TV.",
       scan: "Scan QR code", open: "Open", stop: "Stop camera", forget: "Remove from the list", forgetAsk: "Remove {{name}} from this phone's list?",
       help: "Tip: add this page to the home screen. It keeps the PC and the TV and opens the one you pick. If the address of one changes, just scan its QR again.",
@@ -96,19 +119,30 @@
     const openDevice = (d) => { location.href = `http://${d.h}/#k=${d.k}&d=${pack()}`; };
 
     function render() {
-      $("devices").replaceChildren(...devices.filter((d) => !d.x).sort((a, b) => b.at - a.at).map((d) => {
+      const list = devices.filter((d) => !d.x).sort((a, b) => b.at - a.at);
+      // Com aparelhos na lista, ler outro QR vira a opção de baixo
+      $("scan").className = list.length ? "btn ghost" : "btn glow";
+      $("devices").replaceChildren(...list.map((d, i) => {
         const name = { pc: "PC", tv: "TV" }[d.t] || "Stremio Controller";
         const row = document.createElement("div");
         row.className = "dev";
+        row.style.animationDelay = `${i * 70}ms`;
         const b = document.createElement("button");
-        b.className = "btn";
-        b.textContent = `${L.open} ${name}`;
+        b.className = "dv";
+        b.setAttribute("aria-label", `${L.open} ${name}`);
+        const tx = document.createElement("span");
+        const big = document.createElement("b");
+        big.textContent = name;
         const host = document.createElement("small");
-        host.textContent = d.h.replace(/:\d+$/, "");
-        b.append(host);
+        host.textContent = `${L.open} · ${d.h.replace(/:\d+$/, "")}`;
+        tx.append(big, host);
+        const go = document.createElement("span");
+        go.className = "go";
+        go.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+        b.append(tx, go);
         b.addEventListener("click", () => openDevice(d));
         const x = document.createElement("button");
-        x.className = "btn ghost x";
+        x.className = "x";
         x.textContent = "×";
         x.setAttribute("aria-label", L.forget);
         x.addEventListener("click", () => {

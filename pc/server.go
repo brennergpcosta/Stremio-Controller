@@ -183,8 +183,11 @@ func startServer() {
 			b = []byte(strings.ReplaceAll(string(b), "__VERSION__", version))
 		}
 		ct := mime.TypeByExtension(path.Ext(p))
-		if path.Ext(p) == ".webmanifest" {
+		switch path.Ext(p) {
+		case ".webmanifest":
 			ct = "application/manifest+json"
+		case ".woff2":
+			ct = "font/woff2"
 		}
 		w.Header().Set("Content-Type", ct)
 		w.Header().Set("Cache-Control", "no-store") // a página é sempre a da versão do programa

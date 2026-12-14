@@ -45,9 +45,7 @@ const OWN = {
     pairText: "No PC, clique no ícone do Stremio Controller perto do relógio, escolha \"Mostrar QR code\" e leia o código com a câmera do celular.",
     deniedTitle: "QR code trocado no PC",
     deniedText: "Este celular usa um QR code antigo. No PC, clique no ícone do Stremio Controller perto do relógio, escolha \"Mostrar QR code\" e leia o código de novo.",
-    lostTitle: "Não achei o PC.",
     lostText: "Confira se o PC está ligado e o Stremio Controller está aberto (ícone perto do relógio), se o celular está no mesmo Wi-Fi do PC e se o endereço do PC não mudou: se mudou, leia o QR code de novo.",
-    closedTitle: "Stremio fechado no PC", closedText: "Abra o Stremio no PC, ou abra daqui:",
     updatedText: "O programa do PC foi atualizado. Ele já está voltando sozinho, espere alguns segundos.",
     scanQr: "Ler QR code",
     hdrSub: "Windows, no monitor do Stremio", hdrFailed: "Não deu para mudar o HDR: {{error}}",
@@ -57,7 +55,7 @@ const OWN = {
     accSwitching: "Trocando de conta no PC…", accSwitched: "Conta trocada: {{name}}",
     accInvalid: "A sessão dessa conta não vale mais: entre de novo no Stremio, no PC",
     accSwitchFailed: "Não deu para trocar: {{error}}", accAddHint: "Entre com a outra conta no Stremio, no PC. Ela fica salva aqui sozinha.",
-    devices: "Aparelhos", devAdd: "Adicionar PC ou TV", devOn: "Ligado", devOff: "Não respondeu", devCurrent: "Em uso agora",
+    devices: "Aparelhos",
     devHint: "Para adicionar, leia o QR code do outro aparelho. A lista fica salva só neste celular.",
     devOpenAnyway: "{{name}} não respondeu. Abrir mesmo assim?", devForgetAsk: "Tirar {{name}} da lista deste celular?",
     accForget: "Esquecer", accForgetAsk: "Esquecer {{name}} neste PC?", accNone: "Nenhuma conta salva ainda",
@@ -94,10 +92,43 @@ const OWN = {
     pairText_tv: "Na TV, abra o Stremio Controller TV e leia o QR code com a câmera do celular.",
     deniedTitle_tv: "QR code trocado na TV",
     deniedText_tv: "Este celular usa um QR code antigo. Na TV, abra o Stremio Controller TV e leia o código de novo.",
-    lostTitle_tv: "Não achei a TV.",
     lostText_tv: "Confira se a TV está ligada e se o celular está no mesmo Wi-Fi dela. Se estiver tudo certo, abra o Stremio Controller TV na TV e espere alguns segundos: algumas TVs fecham o app quando reiniciam. Se o endereço da TV mudou, leia o QR code de novo.",
     closedTitle_tv: "Falta uma permissão na TV",
-    closedText_tv: "Na TV, abra o Stremio Controller TV e ligue o \"Acesso a notificações\"."
+    closedText_tv: "Na TV, abra o Stremio Controller TV e ligue o \"Acesso a notificações\".",
+    // Visual Cartaz
+    brand: "Stremio Controle", navHome: "Início", navLib: "Biblioteca", navSearch: "Buscar",
+    pairStep1: "No PC, clique no ícone do Stremio Controller, perto do relógio.", pairStep2: "Escolha **Mostrar QR code**.",
+    pairStep3: "Toque no botão abaixo e aponte a câmera para o código.",
+    pairHint: "Só precisa fazer isso uma vez. O celular e o PC têm que estar no mesmo Wi-Fi.",
+    pairStep1_tv: "Na TV, abra o app **Stremio Controller TV**.", pairStep2_tv: "O QR code aparece na tela dele.",
+    pairHint_tv: "Só precisa fazer isso uma vez. O celular e a TV têm que estar no mesmo Wi-Fi.",
+    lostTitle: "Não achei o PC", lostTitle_tv: "Não achei a TV",
+    lostRetryIn: "Tento de novo sozinho em **{{s}}** s. Enquanto isso, confira:", lostRetrying: "Tentando de novo…",
+    lostCheck1: "O PC está ligado e o Stremio Controller aberto (ícone perto do relógio).",
+    lostCheck2: "O celular está no mesmo Wi-Fi do PC.", lostCheck3: "O endereço do PC não mudou. Se mudou, leia o QR code de novo.",
+    lostCheck1_tv: "A TV está ligada. Se ela reiniciou, abra o Stremio Controller TV uma vez.",
+    lostCheck2_tv: "O celular está no mesmo Wi-Fi da TV.", lostCheck3_tv: "O endereço da TV não mudou. Se mudou, leia o QR code de novo.",
+    retryNow: "Tentar agora", waitTitle: "Conectando ao PC…", waitTitle_tv: "Conectando à TV…",
+    closedTitle: "O Stremio está fechado no PC", closedText: "Abra o Stremio no PC, ou abra daqui com uma das contas.",
+    openWith: "Abrir com {{name}}", openSub: "Abre o Stremio no PC", openingStremio: "Abrindo o Stremio no PC…",
+    whereWatch: "Onde assistir", edit: "Editar", editDone: "Pronto",
+    devHereOpen: "Conectado, com o Stremio aberto", devHereClosed: "Conectado, com o Stremio fechado", devHereOpen_tv: "Conectada",
+    devHereWait: "Conectando", devOn: "Ligado. Tocar para usar", devOff: "Sem resposta", devChecking: "Procurando",
+    devUsing: "Usando", devSwitching: "Trocando de tela…", devAdd: "Adicionar outra tela pelo QR code",
+    accTitle: "Contas do Stremio no PC", accTitle_tv: "Contas do Stremio na TV", accTap: "Tocar para trocar",
+    accAddShort: "Adicionar", accAddSub: "Abre no PC", accAddSub_tv: "Pelo celular", accReloginShort: "Entrar de novo",
+    accShortLogin: "Entrar", accLoading: "Carregando as contas",
+    openCtl: "Abrir o controle", closeCtl: "Fechar o controle", playPause: "Tocar ou pausar", position: "Posição",
+    back10: "Voltar 10 segundos", fwd10: "Avançar 10 segundos", volDown: "Diminuir volume", volUp: "Aumentar volume",
+    fullscreen: "Tela cheia", speedShort: "Velocidade", nextShort: "Próximo", hdrOn: "ligado", hdrOff: "desligado",
+    searchPh: "Buscar filmes e séries", searchClear: "Limpar a busca", recentSearches: "Buscas recentes",
+    searchingPc: "Buscando no Stremio do PC…", searchingPc_tv: "Buscando no Stremio da TV…",
+    pausedOnPc: "Pausado no PC", pausedOnPc_tv: "Pausado na TV", skippedFwd: "Avançou 10 segundos", skippedBack: "Voltou 10 segundos",
+    volumeN: "Volume {{n}}", pcConnected: "PC conectado", pcConnected_tv: "TV conectada", sortRecent: "Recentes", sortAz: "A a Z",
+    resumeEp: "Retomar {{ep}}", resume: "Retomar", moreSources: "Ver mais {{n}} fontes", sources: "Fontes", epShort: "T{{s}} E{{e}}",
+    speedN: "Velocidade {{n}}", fsOn: "Tela cheia no PC", fsOff: "Saiu da tela cheia no PC", nextOn: "Indo para o próximo",
+    hdrOnMsg: "HDR ligado", hdrOffMsg: "HDR desligado", seekTo: "Foi para {{t}}", all: "Todos", durOf: "de {{t}}",
+    watchedShort: "Assistido", accSwitched2: "Conta trocada", others: "Outros"
   },
   en: {
     connecting: "Connecting…", reconnecting: "Reconnecting…", connected: "Connected", disconnected: "Disconnected",
@@ -113,9 +144,7 @@ const OWN = {
     pairText: "On the PC, click the Stremio Controller icon next to the clock, choose \"Mostrar QR code\" and scan the code with the phone camera.",
     deniedTitle: "QR code changed on the PC",
     deniedText: "This phone uses an old QR code. On the PC, click the Stremio Controller icon next to the clock, choose \"Mostrar QR code\" and scan it again.",
-    lostTitle: "Can't find the PC.",
     lostText: "Check that the PC is on and Stremio Controller is running (icon next to the clock), that the phone is on the same Wi-Fi as the PC, and that the PC address didn't change: if it did, scan the QR code again.",
-    closedTitle: "Stremio is closed on the PC", closedText: "Open Stremio on the PC, or open it from here:",
     updatedText: "The PC program was updated. It is coming back by itself, wait a few seconds.",
     scanQr: "Scan QR code",
     hdrSub: "Windows, on the Stremio monitor", hdrFailed: "Could not change HDR: {{error}}",
@@ -125,7 +154,7 @@ const OWN = {
     accSwitching: "Switching account on the PC…", accSwitched: "Account switched: {{name}}",
     accInvalid: "This account's session is no longer valid: log in again in Stremio, on the PC",
     accSwitchFailed: "Could not switch: {{error}}", accAddHint: "Log in with the other account in Stremio, on the PC. It is saved here automatically.",
-    devices: "Devices", devAdd: "Add PC or TV", devOn: "On", devOff: "Did not answer", devCurrent: "In use now",
+    devices: "Devices",
     devHint: "To add one, scan the other device's QR code. The list is saved only on this phone.",
     devOpenAnyway: "{{name}} did not answer. Open anyway?", devForgetAsk: "Remove {{name}} from this phone's list?",
     accForget: "Forget", accForgetAsk: "Forget {{name}} on this PC?", accNone: "No saved accounts yet",
@@ -160,10 +189,42 @@ const OWN = {
     pairText_tv: "On the TV, open Stremio Controller TV and scan the QR code with the phone camera.",
     deniedTitle_tv: "QR code changed on the TV",
     deniedText_tv: "This phone uses an old QR code. On the TV, open Stremio Controller TV and scan the code again.",
-    lostTitle_tv: "Can't find the TV.",
     lostText_tv: "Check that the TV is on and that the phone is on the same Wi-Fi. If so, open Stremio Controller TV on the TV and wait a few seconds: some TVs close the app when they restart. If the TV address changed, scan the QR code again.",
     closedTitle_tv: "A permission is missing on the TV",
-    closedText_tv: "On the TV, open Stremio Controller TV and turn on \"Notification access\"."
+    closedText_tv: "On the TV, open Stremio Controller TV and turn on \"Notification access\".",
+    brand: "Stremio Remote", navHome: "Home", navLib: "Library", navSearch: "Search",
+    pairStep1: "On the PC, click the Stremio Controller icon next to the clock.", pairStep2: "Choose **Mostrar QR code**.",
+    pairStep3: "Tap the button below and point the camera at the code.",
+    pairHint: "You only need to do this once. The phone and the PC must be on the same Wi-Fi.",
+    pairStep1_tv: "On the TV, open the **Stremio Controller TV** app.", pairStep2_tv: "The QR code shows up on its screen.",
+    pairHint_tv: "You only need to do this once. The phone and the TV must be on the same Wi-Fi.",
+    lostTitle: "Can't find the PC", lostTitle_tv: "Can't find the TV",
+    lostRetryIn: "Trying again by myself in **{{s}}** s. Meanwhile, check:", lostRetrying: "Trying again…",
+    lostCheck1: "The PC is on and Stremio Controller is running (icon next to the clock).",
+    lostCheck2: "The phone is on the same Wi-Fi as the PC.", lostCheck3: "The PC address didn't change. If it did, scan the QR code again.",
+    lostCheck1_tv: "The TV is on. If it restarted, open Stremio Controller TV once.",
+    lostCheck2_tv: "The phone is on the same Wi-Fi as the TV.", lostCheck3_tv: "The TV address didn't change. If it did, scan the QR code again.",
+    retryNow: "Try now", waitTitle: "Connecting to the PC…", waitTitle_tv: "Connecting to the TV…",
+    closedTitle: "Stremio is closed on the PC", closedText: "Open Stremio on the PC, or open it from here with one of the accounts.",
+    openWith: "Open with {{name}}", openSub: "Opens Stremio on the PC", openingStremio: "Opening Stremio on the PC…",
+    whereWatch: "Where to watch", edit: "Edit", editDone: "Done",
+    devHereOpen: "Connected, Stremio is open", devHereClosed: "Connected, Stremio is closed", devHereOpen_tv: "Connected",
+    devHereWait: "Connecting", devOn: "On. Tap to use", devOff: "No answer", devChecking: "Looking",
+    devUsing: "In use", devSwitching: "Switching screen…", devAdd: "Add another screen with the QR code",
+    accTitle: "Stremio accounts on the PC", accTitle_tv: "Stremio accounts on the TV", accTap: "Tap to switch",
+    accAddShort: "Add", accAddSub: "Opens on the PC", accAddSub_tv: "From the phone", accReloginShort: "Log in again",
+    accShortLogin: "Log in", accLoading: "Loading accounts",
+    openCtl: "Open the remote", closeCtl: "Close the remote", playPause: "Play or pause", position: "Position",
+    back10: "Back 10 seconds", fwd10: "Forward 10 seconds", volDown: "Volume down", volUp: "Volume up",
+    fullscreen: "Full screen", speedShort: "Speed", nextShort: "Next", hdrOn: "on", hdrOff: "off",
+    searchPh: "Search movies and series", searchClear: "Clear search", recentSearches: "Recent searches",
+    searchingPc: "Searching Stremio on the PC…", searchingPc_tv: "Searching Stremio on the TV…",
+    pausedOnPc: "Paused on the PC", pausedOnPc_tv: "Paused on the TV", skippedFwd: "Forward 10 seconds", skippedBack: "Back 10 seconds",
+    volumeN: "Volume {{n}}", pcConnected: "PC connected", pcConnected_tv: "TV connected", sortRecent: "Recent", sortAz: "A to Z",
+    resumeEp: "Resume {{ep}}", resume: "Resume", moreSources: "Show {{n}} more sources", sources: "Sources", epShort: "S{{s}} E{{e}}",
+    speedN: "Speed {{n}}", fsOn: "Full screen on the PC", fsOff: "Left full screen on the PC", nextOn: "Going to the next one",
+    hdrOnMsg: "HDR on", hdrOffMsg: "HDR off", seekTo: "Jumped to {{t}}", all: "All", durOf: "of {{t}}",
+    watchedShort: "Watched", accSwitched2: "Account switched", others: "Other"
   }
 };
 const I18N_STORE = "strc-i18n";
@@ -181,11 +242,24 @@ function loc() {
   try { return new Intl.DateTimeFormat(I18N.lang).resolvedOptions().locale; } catch (err) { return undefined; }
 }
 const cap = (s) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s);
+// **negrito** nos textos deste controle (o resto vira texto puro)
+function rich(el, text) {
+  el.replaceChildren(...String(text).split("**").map((part, i) => {
+    if (!(i % 2)) return part;
+    const b = document.createElement("strong");
+    b.textContent = part;
+    return b;
+  }));
+}
 function applyI18n() {
   document.documentElement.lang = (I18N.lang || "en").replace(/^eng$/, "en");
-  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = cap(T(el.dataset.i18n));
+  for (const el of document.querySelectorAll("[data-i18n]")) {
+    if (el.hasAttribute("data-html")) rich(el, T(el.dataset.i18n));
+    else el.textContent = cap(T(el.dataset.i18n));
+  }
   for (const el of document.querySelectorAll("[data-i18n-ph]")) el.placeholder = cap(T(el.dataset.i18nPh));
-  $("connText").textContent = T(connKey);
+  for (const el of document.querySelectorAll("[data-i18n-label]")) el.setAttribute("aria-label", cap(T(el.dataset.i18nLabel)));
+  renderBar();
 }
 function onI18n(data) {
   if (!data || typeof data !== "object") return;
@@ -315,26 +389,31 @@ const deviceName = () => {
 let secret = "";
 let ws = null;
 let authed = false;
+let everOn = false;   // já conectou alguma vez desde que a página abriu
 let retryTimer = 0;
+let retryAt = 0;
 let fails = 0;
 let denied = false;
 let lastMsgAt = 0;
 let pingTimer = 0;
 
-// Estado da conexão (chave de texto, para trocar junto com o idioma)
-let connKey = "disconnected";
+// Estado da conexão: "on", "wait" ou "off", com a chave do texto (para trocar junto com o idioma)
+let connKey = "connecting";
+let connState = "wait";
 function setConn(state, key) {
   connKey = key;
-  $("conn").dataset.state = state;
-  $("connText").textContent = T(key);
+  connState = state;
+  renderBar();
 }
 
 const connected = () => !!ws && ws.readyState === WebSocket.OPEN && authed;
+const isLost = () => !connected() && fails > 3 && !pcUpdated && !denied;
 
 function connect() {
   if (!secret || denied) return;
   if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) return;
   clearTimeout(retryTimer);
+  retryAt = 0;
   setConn("wait", fails ? "reconnecting" : "connecting");
   const sock = new WebSocket(`ws://${location.host}/ws`);
   ws = sock;
@@ -353,7 +432,9 @@ function connect() {
     if (m.t === "ok") {
       clearTimeout(giveUp);
       authed = true;
+      if (fails > 1 && everOn) toast(T("pcConnected"));
       fails = 0;
+      everOn = true;
       addDevices([{ k: secret, h: location.host, t: TV ? "tv" : "pc", at: Date.now() }]);
       setConn("on", "connected");
       setUpdated(false);
@@ -361,6 +442,7 @@ function connect() {
       loaded.clear();
       showTab(tab);
       render();
+      if (isOpen("telas")) openTelas();
       return;
     }
     onMessage(m);
@@ -371,20 +453,21 @@ function connect() {
     ws = null;
     const was = authed;
     authed = false;
-    render();
-    if (denied) return;
+    if (denied) { render(); return; }
     fails++;
-    setConn("off", pcUpdated ? "pcUpdating" : fails > 3 ? "pcNotFound" : "disconnected");
-    $("lostView").hidden = !(fails > 3 && !pcUpdated);
+    setConn(fails > 3 && !pcUpdated ? "off" : "wait", pcUpdated ? "pcUpdating" : fails > 3 ? "pcNotFound" : "reconnecting");
     scheduleRetry(was);
+    render();
   };
 }
 
 // Sem o PC: tenta de novo em 1, 2, 4… até 15 s, enquanto a página estiver à vista
 function scheduleRetry(soon) {
   clearTimeout(retryTimer);
+  retryAt = 0;
   if (document.hidden) return;
   const s = soon ? 0.5 : Math.min(15, 2 ** Math.min(fails - 1, 4));
+  retryAt = Date.now() + s * 1000;
   retryTimer = setTimeout(connect, s * 1000);
 }
 
@@ -403,10 +486,7 @@ function check() {
 
 function showDenied() {
   setConn("off", "qrChanged");
-  $("deniedView").hidden = false;
-  $("mainView").hidden = true;
-  $("tabs").hidden = true;
-  $("closedView").hidden = true;
+  render();
 }
 
 function send(obj) {
@@ -415,12 +495,27 @@ function send(obj) {
   return false;
 }
 
-$("conn").addEventListener("click", () => { if (!connected()) { fails = 0; connect(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
 window.addEventListener("pageshow", check);
-window.addEventListener("online", () => { fails = 0; check(); });
+window.addEventListener("online", () => { fails = Math.min(fails, 1); check(); });
 window.addEventListener("focus", check);
 setInterval(check, 3000);
+
+// "Não achei o PC": conta os segundos até a próxima tentativa
+function tickLost() {
+  if ($("lostView").hidden) return;
+  const trying = ws && ws.readyState === WebSocket.CONNECTING;
+  const s = Math.max(1, Math.ceil((retryAt - Date.now()) / 1000));
+  rich($("lostRetry"), trying || !retryAt ? T("lostRetrying") : T("lostRetryIn", { s }));
+}
+setInterval(tickLost, 250);
+$("retryNow").addEventListener("click", () => {
+  toast(T("lostRetrying"), { spin: true });
+  clearTimeout(retryTimer);
+  retryAt = 0;
+  connect();
+  tickLost();
+});
 
 $("tvUpdateBtn").addEventListener("click", () => send({ c: "update" }));
 
@@ -441,6 +536,7 @@ let volHoldUntil = 0;
 let tab = "home";
 const loaded = new Set(); // abas já carregadas nesta conexão
 let lastQuery = "";
+let toggledAt = 0;        // quando o celular mandou tocar/pausar (o aviso já saiu na hora)
 
 const fmt = (s) => {
   s = Math.max(0, Math.floor(s || 0));
@@ -449,6 +545,71 @@ const fmt = (s) => {
 };
 const setFill = (input) => input.style.setProperty("--p", `${(input.value - input.min) / (input.max - input.min) * 100}%`);
 const safeImg = (u) => (typeof u === "string" && (/^https:\/\//.test(u) || (TV && /^\/poster\/\w+$/.test(u))) ? u : "");
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const icon = (id, cls = "i") => {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("class", cls);
+  s.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  u.setAttribute("href", `#${id}`);
+  s.append(u);
+  return s;
+};
+
+// Cartaz tipográfico: cada título tem sempre a mesma cor e a primeira letra grande ao fundo
+const PALETTE = ["#8a2f56", "#0f6e6e", "#2757a8", "#b5532a", "#2c7a4b", "#6a3fa0", "#7d6010", "#1f5f8a", "#595f74"];
+function posterColor(text) {
+  let h = 7;
+  for (const ch of String(text || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
+function initial(name) {
+  const w = String(name || "").trim().replace(/^(the|an?|o|os|as|um|uma|el|la|los|las|le|les|der|die|das)\s+(?=\S)/i, "");
+  return ((w.match(/[\p{L}\p{N}]/u) || ["?"])[0]).toLocaleUpperCase();
+}
+// Tamanho do título pelo comprimento (as letras grandes não cabem em títulos longos)
+const sizeClass = (text, m, s) => { const n = String(text || "").length; return n > s ? "s" : n > m ? "m" : ""; };
+function imgEl(url, cls) {
+  if (!url) return null;
+  const im = new Image();
+  im.alt = "";
+  im.decoding = "async";
+  im.loading = "lazy";
+  if (cls) im.className = cls;
+  im.onload = () => im.classList.add("ok");
+  im.onerror = () => im.remove();
+  im.src = url;
+  return im;
+}
+// Troca a imagem de um <img> fixo, com o mesmo efeito de aparecer
+function setImg(img, url) {
+  url = url || "";
+  if (img.dataset.src === url) return;
+  img.dataset.src = url;
+  img.classList.remove("ok");
+  img.onload = () => img.classList.add("ok");
+  img.onerror = () => img.classList.remove("ok");
+  if (url) img.src = url; else img.removeAttribute("src");
+}
+// "2x4" (como o Stremio escreve) → "T2 E4"
+const epText = (s, e) => T("epShort", { s, e });
+const epFromInfo = (info) => { const m = /^(\d+)x(\d+)$/.exec(info || ""); return m ? epText(m[1], m[2]) : info || ""; };
+// Título do player ("Série - 2x4 Episódio" no PC, "Título · Artista" na TV) → nome e linha de baixo
+function splitTitle(t) {
+  t = String(t || "").trim();
+  const m = /^(.*?)[\s:(\-–]*\b(\d{1,2})x(\d{1,3})\b[\s:)\-–]*(.*)$/.exec(t);
+  if (m && m[1].trim()) return { name: m[1].trim(), sub: [epText(m[2], m[3]), m[4].trim()].filter(Boolean).join(", ") };
+  const i = t.indexOf(" · ");
+  if (i > 0) return { name: t.slice(0, i), sub: t.slice(i + 3) };
+  return { name: t, sub: "" };
+}
+const shortName = (email) => String(email || "").split("@")[0] || "Stremio";
+const typeTitle = (type) => { const k = `TYPE_${type}_PL`; const s = T(k); return s !== k ? cap(s) : cap(T(`TYPE_${type}`)); };
 
 // A conta aberta: no PC, trocar de conta mantém o mesmo perfil (a mesma instalação do Stremio) e só muda o e-mail
 const accountOf = (s) => s.stremio ? `${s.stremio.profile}|${s.stremio.email || ""}` : "";
@@ -459,6 +620,7 @@ function onMessage(m) {
     case "state": {
       const hadStremio = !!st.stremio;
       const oldAccount = accountOf(st);
+      const old = st.player;
       st = m;
       stAt = performance.now();
       showVersion(m.ver);
@@ -466,10 +628,12 @@ function onMessage(m) {
       if (/^\d/.test(PAGE_VER) && m.ver && m.ver !== PAGE_VER) { location.reload(); return; }
       if (!!m.stremio !== hadStremio || accountOf(m) !== oldAccount) {
         loaded.clear();
-        if (hadStremio && m.stremio) clearLists(); // outra conta: nada da anterior fica na tela
+        // Outra conta: nada da anterior fica na tela
+        if (hadStremio && m.stremio) { clearLists(); toast(T("accSwitched2")); if (isOpen("telas")) closeLayer(); }
         if (m.stremio) showTab(tab);
         if (TV && loginFrom !== null && m.stremio?.login && m.stremio.profile !== loginFrom) $("loginSheet").close();
       }
+      playerChanged(old, m.player);
       render();
       return;
     }
@@ -479,78 +643,151 @@ function onMessage(m) {
     case "menu": onMenu(m); return;
     case "hdr": onHdr(m.data); return;
     case "xplayer": onXplayer(m.data); return;
-    case "accounts": renderAccountsSheet(m.list); return;
+    case "accounts": renderAccountsList(m.list); return;
     case "login": onLogin(m); return;
     case "catalog": onCatalog(m); return;
     case "meta": onMeta(m); return;
     case "streams": onStreams(m); return;
-    case "toast": toast(m.key ? T(m.key, m.vars) : m.text); return;
+    case "toast": {
+      stopOpening(false);
+      clearBusy();
+      toast(m.key ? T(m.key, m.vars) : m.text);
+      return;
+    }
     case "i18n": onI18n(m.data); return;
-    case "updated": setUpdated(true); return;
+    case "updated": setUpdated(true); render(); return;
+  }
+}
+
+// Avisos de quando o vídeo muda sozinho no PC (pausado pelo teclado, outro vídeo, etc.)
+function playerChanged(old, p) {
+  if (opening && p) {
+    const key = `${p.title}|${Math.round(p.duration || 0)}`;
+    if (key !== opening.from || performance.now() - opening.at > 4000) { stopOpening(true); return; }
+  }
+  if (old && p && !!old.paused !== !!p.paused && performance.now() - toggledAt > 2500 && p.paused !== null && old.paused !== null) {
+    toast(T(p.paused ? "pausedOnPc" : "playingOnPc"));
   }
 }
 
 function showVersion(ver) {
   if (typeof ver !== "string" || !/^[\d.]{1,20}$/.test(ver)) return;
-  const el = $("pcVer");
-  el.textContent = `v${ver}`;
-  el.hidden = false;
+  $("pcVer").textContent = `Stremio Controller${TV ? " TV" : ""} v${ver}`;
 }
 
 function render() {
   const s = st.stremio;
   const on = connected();
-  $("profile").textContent = !on ? "" : s ? s.email || (TV ? T("login") : "Stremio") : TV ? "TV" : T("stremioClosed");
-  renderAccounts();
+  const lost = isLost();
+  const showMain = !denied && !lost && !!s && (on || everOn);
+  $("deniedView").hidden = !denied;
+  $("lostView").hidden = !lost;
+  $("closedView").hidden = !on || !!s || denied;
+  $("waitView").hidden = denied || lost || on || (everOn && !!s);
+  $("mainView").hidden = !showMain;
+  $("tabs").hidden = !showMain;
+  $("bar").hidden = denied;
+  document.body.classList.toggle("no-bar", denied);
+  if (lost || denied) closeAllLayers();
+  else if (!showMain && isOpen("detail")) closeAllLayers();
+  renderClosed();
   const update = on && /^[\d.]{1,20}$/.test(st.update || "") ? st.update : "";
   $("tvUpdate").hidden = !update;
   if (update) $("tvUpdateText").textContent = T("updateText", { ver: update });
-  $("closedView").hidden = !on || !!s || denied;
-  $("mainView").hidden = !on || !s || denied;
-  $("tabs").hidden = !on || !s || denied;
-  if (on) $("lostView").hidden = true;
+  tickLost();
   renderPlayer();
 }
 
-// Stremio fechado: um botão por conta (perfil) que dá para abrir no PC, com o e-mail dela
+// Barra de baixo: o que toca (ou o estado da conexão), PC/TV e a conta
+function renderBar() {
+  const p = st.player;
+  const s = st.stremio;
+  const on = connected();
+  const playing = !!p && !p.paused;
+  $("bar").classList.toggle("playing", playing && on);
+  const pt = splitTitle(p?.title);
+  $("nowTitle").textContent = p && on ? pt.name || "…" : on || !isLost() ? T("nothingPlaying") : T("disconnected");
+  $("nowSub").textContent = opening ? T("openingOnPc")
+    : p && on ? (pt.sub || (p.paused ? T("paused") : T("playingOnPc")))
+    : !on ? T(connKey)
+    : s ? T("pcConnected") : T("stremioClosed");
+  $("devLabel").textContent = TV ? "TV" : "PC";
+  for (const led of [$("devLed"), $("ctlLed")]) led.dataset.state = on ? "on" : "wait";
+  $("devBtn").setAttribute("aria-label", `${T("whereWatch")}: ${TV ? "TV" : "PC"}`);
+  const av = $("accAv");
+  const email = s?.email || "";
+  const logged = !!s && (!TV || !!s.login);
+  av.classList.toggle("off", !logged);
+  av.textContent = logged ? initial(email || "S") : "?";
+  $("accLabel").textContent = logged ? shortName(email) : TV && s ? T("accShortLogin") : T("accounts");
+  $("accBtn").setAttribute("aria-label", `${T("accounts")}: ${logged ? email : "-"}`);
+  for (const b of [$("btnPlay"), $("btnPlay2")]) {
+    b.disabled = !on || !p;
+    b.classList.toggle("has", !!p && on);
+    b.classList.toggle("playing", playing);
+  }
+  $("btnPlay").classList.toggle("opening", !!opening);
+  $("btnPlay").classList.toggle("lost", !on && connState === "off");
+}
+
+// Stremio fechado: um botão por conta (perfil) que dá para abrir no PC
 let accountsKey = "";
-function renderAccounts() {
+function renderClosed() {
   const list = Array.isArray(st.accounts) ? st.accounts : [];
-  const key = JSON.stringify(list);
+  const key = JSON.stringify(list) + I18N.lang;
   if (key === accountsKey) return;
   accountsKey = key;
-  $("closedBtns").replaceChildren(...list.map((acc) => {
-    const b = document.createElement("button");
-    b.className = "btn";
+  $("closedBtns").replaceChildren(...list.map((acc, i) => {
+    const b = el("button", "open-acc");
     b.dataset.open = acc.p;
-    b.textContent = acc.email || "Stremio";
+    const av = el("span", "av" + (i ? "" : " cream"), initial(acc.email || "S"));
+    const tx = el("span", "tx");
+    tx.append(el("b", "", T("openWith", { name: shortName(acc.email) })), el("span", "", T("openSub")));
+    const go = el("span", "go" + (i ? " alt" : ""));
+    go.append(icon("i-chev"), el("span", "spin"), icon("i-check", "i ok"));
+    b.append(av, tx, go);
     return b;
   }));
 }
+$("closedView").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-open]");
+  if (!b || b.classList.contains("busy")) return;
+  if (!send({ c: "open", p: b.dataset.open })) return; // o PC responde com o aviso
+  b.classList.add("busy");
+  toast(T("openingStremio"), { spin: true });
+  setTimeout(() => b.classList.remove("busy"), 15000);
+});
 
 function renderPlayer() {
   const p = st.player;
   const has = !!p;
-  $("ctlTitle").textContent = has ? p.title || "…" : T("nothingPlaying");
-  $("ctlSub").textContent = has ? T(p.paused ? "paused" : "playingOnPc") : T("pickSomething");
-  const poster = has ? safeImg(p.poster) : "";
-  if ($("ctlPoster").getAttribute("src") !== poster) $("ctlPoster").src = poster;
-  $("ambient").style.backgroundImage = poster ? `url("${poster}")` : "";
-  $("ambient").classList.toggle("on", !!poster);
-  $("btnPlay").classList.toggle("playing", has && !p.paused);
-  $("btnFs").classList.toggle("on", has && !!p.fs);
-  for (const b of document.querySelectorAll(".ctl .ctl-btn")) b.disabled = !has;
+  renderBar();
+  const pt = splitTitle(p?.title);
+  const title = has ? pt.name || "…" : T("nothingPlaying");
+  const ctl = $("ctl");
+  ctl.style.setProperty("--pc", has ? posterColor(pt.name) : "#332d78");
+  $("ctlLetter").textContent = has ? initial(pt.name) : "";
+  const t = $("ctlTitle");
+  if (t.textContent !== title) {
+    t.textContent = title;
+    t.className = "ctl-title " + sizeClass(title, 14, 30);
+  }
+  $("ctlSub").textContent = has ? pt.sub : T("pickSomething");
+  $("ctlState").textContent = opening ? T("openingOnPc") : !connected() ? T(connKey) : has ? T(p.paused ? "pausedOnPc" : "playingOnPc") : st.stremio ? T("nothingPlaying") : T("stremioClosed");
+  ctl.classList.toggle("playing", has && !p.paused && connected());
+  setImg($("ctlPoster"), has ? safeImg(p.poster) : "");
+  for (const b of document.querySelectorAll(".controls .rb")) b.disabled = !has;
   $("seek").disabled = !has;
   if (TV && has) volFromTv(p);
   volEnable(has && (!TV || typeof p.volume === "number")); // na TV, null é volume fixo
   if (has && !volDragging && performance.now() > volHoldUntil && typeof p.volume === "number") volFromPc(p.volume);
-  $("tDur").textContent = has ? fmt(p.duration) : "0:00";
-  $("popts").hidden = !has || !popts;
-  $("mini").hidden = !has || tab === "ctl";
-  if (has) {
-    $("miniTitle").textContent = p.title || "";
-    $("miniIcon").classList.toggle("paused", !!p.paused);
-  }
+  $("tDur").textContent = has && p.duration ? T("durOf", { t: fmt(p.duration) }) : "";
+  $("btnFs").hidden = !has;
+  $("btnFs").setAttribute("aria-pressed", String(has && !!p.fs));
+  renderPopts();
+  renderHdr();
+  renderXplayer();
+  drawArcs();
 }
 
 function curTime() {
@@ -568,137 +805,249 @@ function frame() {
 
 function tickTime() {
   const p = st.player;
+  const seek = $("seek");
   if (p && !seeking) {
     const t = curTime();
-    $("tCur").textContent = fmt(t);
-    const seek = $("seek");
+    const txt = fmt(t);
+    const cur = $("tCur");
+    if (cur.textContent !== txt) { cur.textContent = txt; cur.classList.toggle("h", txt.length > 5); }
     seek.value = p.duration ? Math.round(t / p.duration * 1000) : 0;
     setFill(seek);
-    $("miniTime").textContent = `${p.paused ? T("paused") + " · " : ""}${fmt(t)} / ${fmt(p.duration)}`;
   } else if (!p) {
     $("tCur").textContent = "0:00";
-    $("seek").value = 0;
-    setFill($("seek"));
+    seek.value = 0;
+    setFill(seek);
   }
 }
 
+// Anel em volta do play: quanto do vídeo já foi
+function drawArcs() {
+  const p = st.player;
+  const k = p && p.duration ? Math.min(1, curTime() / p.duration) : 0;
+  const d = `${Math.round(k * 1000)} 1000`;
+  for (const a of [$("barArc"), $("ctlArc")]) { a.style.strokeDasharray = d; a.style.opacity = k > 0.002 ? "1" : "0"; }
+}
+
 // ---------------------------------------------------------------------------------------------
-// Abas e listas
+// Telas por cima (Detalhe, Onde assistir, Controle). O "voltar" do celular fecha a de cima.
 // ---------------------------------------------------------------------------------------------
+const layers = [];
+const isOpen = (id) => layers.some((l) => l.id === id);
+function openLayer(layer) {
+  if (layers.includes(layer)) {
+    if (layers[layers.length - 1] === layer) return;
+    layers.splice(layers.indexOf(layer), 1); // já aberta por baixo: vem para cima
+  } else history.pushState({ layer: layer.id }, "");
+  layer.hidden = false;
+  layer.classList.remove("out");
+  layer.style.zIndex = String(layerZ(layer));
+  layers.push(layer);
+  syncLayers();
+}
+// O controle cobre a barra de baixo; Detalhe e Onde assistir ficam embaixo dela (a não ser por cima do controle)
+const layerZ = (layer) => (layer.id === "ctl" || isOpen("ctl") ? 50 : 30) + layers.length;
+function closeLayer() {
+  if (layers.length) history.back();
+}
+function closeAllLayers() {
+  if (!layers.length) return;
+  const n = layers.length;
+  while (layers.length) hideLayer(layers.pop());
+  ignorePops += 1;
+  history.go(-n);
+  syncLayers();
+}
+// Fecha a de cima e abre outra no lugar dela (sem mexer no "voltar")
+function swapLayer(next) {
+  const top = layers.pop();
+  if (top) hideLayer(top);
+  history.replaceState({ layer: next.id }, "");
+  next.hidden = false;
+  next.classList.remove("out");
+  next.style.zIndex = String(layerZ(next));
+  layers.push(next);
+  syncLayers();
+}
+let ignorePops = 0;
+window.addEventListener("popstate", () => {
+  if (ignorePops) { ignorePops--; return; }
+  const top = layers.pop();
+  if (!top) return;
+  hideLayer(top);
+  syncLayers();
+});
+function hideLayer(layer) {
+  layer.classList.add("out");
+  setTimeout(() => { if (!layers.includes(layer)) { layer.hidden = true; layer.classList.remove("out"); } }, 250);
+  if (layer.id === "detail") { detail = null; streamsFor = ""; }
+}
+function syncLayers() {
+  const top = layers[layers.length - 1];
+  document.documentElement.classList.toggle("locked", layers.length > 0);
+  document.documentElement.classList.toggle("ctl-open", top?.id === "ctl");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  meta.content = top?.id === "ctl" ? getComputedStyle($("ctl")).getPropertyValue("--pc").trim() || "#1a173e" : "#1a173e";
+}
+for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", closeLayer);
+
+function openCtl() {
+  openLayer($("ctl"));
+  send({ c: "popts" });
+  if (!TV) { send({ c: "hdr" }); send({ c: "xplayer" }); }
+  syncLayers();
+}
+$("nowBtn").addEventListener("click", openCtl);
+
+// ---------------------------------------------------------------------------------------------
+// Seções e listas
+// ---------------------------------------------------------------------------------------------
+const tabScroll = {};
 function showTab(name) {
+  if (name === "ctl") { openCtl(); return; }
+  if (name !== tab) { tabScroll[tab] = window.scrollY; }
+  const changed = name !== tab;
   tab = name;
-  for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === name);
+  for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === (name === "all" ? "home" : name));
   const login = needLogin();
   $("loginView").hidden = !login;
-  for (const k of ["home", "all", "lib", "search", "ctl"]) $(`pane-${k}`).hidden = k !== name || login;
-  renderPlayer();
+  for (const k of ["home", "all", "lib", "search"]) $(`pane-${k}`).hidden = k !== name || login;
+  if (changed) window.scrollTo({ top: tabScroll[name] || 0 });
   if (!st.stremio || !connected() || login) return;
   if (name === "home" && !loaded.has("home")) {
     loaded.add("home");
-    if (!$("homeRows").children.length) $("homeRows").replaceChildren(spinner());
+    if (!$("homeRows").children.length) $("homeRows").replaceChildren(loadingEl());
     send({ c: "list", which: "cw" });
     send({ c: "board" });
   }
   if (name === "lib" && !loaded.has(name)) {
     loaded.add(name);
-    if (!$("grid-lib").children.length) $("grid-lib").replaceChildren(spinner());
+    if (!$("grid-lib").children.length) $("grid-lib").replaceChildren(...skeleton(2));
     send({ c: "list", which: name });
   }
-  if (name === "search" && !lastQuery) setTimeout(() => $("searchInput").focus(), 50);
-  if (name === "ctl") {
-    send({ c: "popts" });
-    if (!TV) { send({ c: "hdr" }); send({ c: "xplayer" }); }
-  }
+  if (name === "search") { renderRecent(); if (!lastQuery && changed) setTimeout(() => $("searchInput").focus(), 50); }
 }
 // Na TV, os catálogos precisam da conta do Stremio; o controle não
-const needLogin = () => TV && !!st.stremio && !st.stremio.login && tab !== "ctl";
+const needLogin = () => TV && !!st.stremio && !st.stremio.login;
 function clearLists() {
   cwItems = [];
   cwLoaded = false;
   boardSections = null;
+  libItems = null;
   lastQuery = "";
   $("searchInput").value = "";
+  $("searchClear").hidden = true;
   for (const id of ["homeRows", "grid-lib", "grid-search"]) $(id).replaceChildren();
-  if ($("sheet").open) $("sheet").close(); // episódios e progresso eram da conta anterior
+  if (isOpen("detail")) closeAllLayers(); // episódios e progresso eram da conta anterior
   if (tab === "all") showTab("home");
 }
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-tab]");
-  if (b) showTab(b.dataset.tab);
+  if (!b) return;
+  if (b.dataset.tab === tab || (tab === "all" && b.dataset.tab === "home")) { window.scrollTo({ top: 0, behavior: "smooth" }); if (tab === "all") showTab("home"); return; }
+  showTab(b.dataset.tab);
 });
 $("allBack").addEventListener("click", () => showTab("home"));
-$("mini").addEventListener("click", () => showTab("ctl"));
 
-function spinner() {
-  const d = document.createElement("div");
-  d.className = "spinner";
+function loadingEl() {
+  const d = el("div", "loading");
+  d.setAttribute("aria-hidden", "true");
+  d.append(el("span", "dots"));
+  d.firstChild.append(el("i"), el("i"), el("i"));
   return d;
 }
-function emptyEl(text) {
-  const d = document.createElement("div");
-  d.className = "empty";
-  d.textContent = text;
-  return d;
+function emptyEl(text) { return el("div", "empty", text); }
+function skeleton(rows) {
+  return Array.from({ length: rows }, () => { const r = el("div", "sk-row"); r.append(el("span", "sk"), el("span", "sk"), el("span", "sk")); return r; });
 }
 
-function cardEl(it, i) {
-  const b = document.createElement("button");
-  b.className = "card";
-  b.style.animationDelay = `${Math.min(i, 18) * 18}ms`;
-  const box = document.createElement("div");
-  box.className = "poster";
-  const img = document.createElement("img");
-  img.alt = "";
-  img.loading = "lazy";
-  img.src = safeImg(it.poster);
-  box.append(img);
+function cardEl(it, i = 0) {
+  const b = el("button", "card");
+  b.style.animationDelay = `${Math.min(i, 18) * 30}ms`;
+  b.style.setProperty("--pc", posterColor(it.name));
+  const box = el("span", "poster");
+  box.append(el("span", "hl", initial(it.name)), el("b", "", it.name || ""));
+  const img = imgEl(safeImg(it.poster));
+  if (img) box.append(img);
   if (it.progress > 0) {
-    const bar = document.createElement("div");
-    bar.className = "bar";
-    const fill = document.createElement("i");
+    const bar = el("span", "bar-p");
+    const fill = el("u");
     fill.style.width = `${Math.min(100, it.progress)}%`;
     bar.append(fill);
     box.append(bar);
   }
-  if (it.badge) {
-    const s = document.createElement("span");
-    s.className = "badge";
-    s.textContent = it.badge;
-    box.append(s);
-  }
-  const name = document.createElement("div");
-  name.className = "name";
-  name.textContent = it.name || "";
-  b.append(box, name);
-  if (it.info) {
-    const info = document.createElement("div");
-    info.className = "info";
-    info.textContent = it.info;
-    b.append(info);
-  }
+  if (it.badge) box.append(el("span", "badge", String(it.badge)));
+  b.append(box, el("span", "name", it.name || ""));
+  const info = epFromInfo(it.info);
+  if (info) b.append(el("span", "info", info));
+  b.setAttribute("aria-label", [it.name, info].filter(Boolean).join(", "));
   b.addEventListener("click", () => openDetail(it));
   return b;
 }
 
+// Continuar assistindo: cartaz largo, com a capa à direita
+function heroEl(it, i) {
+  const b = el("button", "hero");
+  b.style.setProperty("--pc", posterColor(it.name));
+  b.style.animationDelay = `${Math.min(i, 4) * 80}ms`;
+  b.append(el("span", "hl", initial(it.name)));
+  const img = imgEl(safeImg(it.poster));
+  if (img) b.append(img);
+  b.append(el("b", sizeClass(it.name, 12, 22), it.name || ""));
+  const sub = epFromInfo(it.info);
+  if (sub) b.append(el("span", "sub", sub));
+  const go = el("span", "hero-go");
+  go.append(icon("s-play", "ico"));
+  b.append(go);
+  if (it.progress > 0) {
+    const bar = el("span", "bar-p");
+    const fill = el("u");
+    fill.style.width = `${Math.min(100, it.progress)}%`;
+    bar.append(fill);
+    b.append(bar);
+  }
+  b.setAttribute("aria-label", [it.name, sub].filter(Boolean).join(", "));
+  b.addEventListener("click", () => openDetail(it, true));
+  return b;
+}
+
+let libItems = null;
+let libType = "";
+let libSort = "recent";
 function onList(m) {
   // Lista que chegou sozinha antes da resposta do pedido feito ao trocar de conta: pode ser da conta anterior
   if (m.which === "cw" && m.auto && !cwLoaded) return;
   if (m.which === "cw") { cwItems = m.items || []; cwLoaded = true; renderHome(); if (allView?.kind === "cw") renderAllCw(); return; }
-  if (m.which === "search" && m.q !== lastQuery) return;
-  const grid = $(`grid-${m.which}`);
-  if (!grid) return;
-  const items = m.items || [];
-  if (TV && m.which === "search") for (const it of items) it.info = [T(`kind_${it.type}`), it.info].filter(Boolean).join(" · ");
-  if (m.error && !items.length) { grid.replaceChildren(emptyEl(`${T("loadError")}: ${m.error}`)); return; }
-  if (!items.length) {
-    grid.replaceChildren(emptyEl(T(m.which === "search" ? "SEARCH_NO_RESULTS" : m.which === "cw" ? "BOARD_CONTINUE_WATCHING_EMPTY" : "LIBRARY_EMPTY")));
+  if (m.which === "lib") {
+    libItems = m.items || [];
+    if (m.error && !libItems.length) { $("grid-lib").replaceChildren(emptyEl(`${T("loadError")}: ${m.error}`)); return; }
+    renderLib();
     return;
   }
-  grid.replaceChildren(...items.map(cardEl));
+  if (m.which === "search") { onSearch(m); return; }
+}
+
+function renderLib() {
+  for (const b of $("libChips").children) b.setAttribute("aria-pressed", String(b.dataset.type === libType));
+  $("libSortText").textContent = T(libSort === "az" ? "sortAz" : "sortRecent");
+  $("libSort").classList.toggle("az", libSort === "az");
+  if (!libItems) return;
+  let items = libItems.filter((it) => !libType || it.type === libType);
+  if (libSort === "az") items = [...items].sort((a, b) => String(a.name).localeCompare(String(b.name), loc()));
+  $("grid-lib").replaceChildren(...(items.length ? items.map(cardEl) : [emptyEl(T("LIBRARY_EMPTY"))]));
+}
+$("libChips").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-type]");
+  if (!b) return;
+  libType = b.dataset.type;
+  renderLib();
+});
+$("libSort").addEventListener("click", () => { libSort = libSort === "az" ? "recent" : "az"; renderLib(); });
+function labelLibChips() {
+  for (const b of $("libChips").children) b.textContent = b.dataset.type ? typeTitle(b.dataset.type) : T("all");
 }
 
 // ---------------------------------------------------------------------------------------------
-// Home como o Board do Stremio: Continuar assistindo e as seções do board, na mesma ordem, em
+// Início como o Board do Stremio: Continuar assistindo e as seções do board, na mesma ordem, em
 // carrosséis; "Ver tudo" abre a grade completa (com mais páginas ao rolar)
 // ---------------------------------------------------------------------------------------------
 let cwItems = [];
@@ -706,25 +1055,18 @@ let cwLoaded = false;
 let boardSections = null; // null: carregando
 let allView = null;       // { kind: "cw" } ou { kind: "catalog", key, skip, done, loading }
 
-function rowSection(title, items, onSeeAll, emptyText) {
-  const sec = document.createElement("section");
-  sec.className = "home-sec";
-  const head = document.createElement("div");
-  head.className = "home-head";
-  const h = document.createElement("h3");
-  h.textContent = title;
-  head.append(h);
+function rowSection(title, items, onSeeAll, emptyText, make = cardEl) {
+  const sec = el("section", "home-sec");
+  const head = el("div", "home-head");
+  head.append(el("h3", "", title));
   if (onSeeAll && items.length) {
-    const b = document.createElement("button");
-    b.className = "see-all";
-    b.textContent = cap(T("BUTTON_SEE_ALL")) + " ›";
+    const b = el("button", "see-all", cap(T("BUTTON_SEE_ALL")));
     b.addEventListener("click", onSeeAll);
     head.append(b);
   }
-  const row = document.createElement("div");
-  row.className = "carousel";
-  if (items.length) row.append(...items.slice(0, 20).map(cardEl));
-  else row.append(emptyText ? emptyEl(emptyText) : spinner());
+  const row = el("div", "carousel");
+  if (items.length) row.append(...items.slice(0, 20).map(make));
+  else row.append(emptyText ? emptyEl(emptyText) : loadingEl());
   sec.append(head, row);
   return sec;
 }
@@ -732,8 +1074,8 @@ function rowSection(title, items, onSeeAll, emptyText) {
 function renderHome() {
   const rows = [];
   rows.push(rowSection(cap(T("BOARD_CONTINUE_WATCHING")), cwItems, () => openAll({ kind: "cw", title: cap(T("BOARD_CONTINUE_WATCHING")) }),
-    cwLoaded ? T("BOARD_CONTINUE_WATCHING_EMPTY") : ""));
-  if (boardSections === null) rows.push(spinner());
+    cwLoaded ? T("BOARD_CONTINUE_WATCHING_EMPTY") : "", heroEl));
+  if (boardSections === null) rows.push(loadingEl());
   else for (const s of boardSections) {
     rows.push(rowSection(s.title, s.items || [], () => openAll({ kind: "catalog", key: s.key, title: s.title, first: s.items || [] }), T("SEARCH_NO_RESULTS")));
   }
@@ -757,6 +1099,7 @@ function openAll(v) {
   allView = { ...v, skip: 0, done: false, loading: false };
   $("allTitle").textContent = v.title;
   $("grid-all").replaceChildren();
+  tabScroll.all = 0;
   showTab("all");
   window.scrollTo({ top: 0 });
   if (v.kind === "cw") { renderAllCw(); return; }
@@ -770,9 +1113,9 @@ function renderAllCw() {
 
 function loadMore() {
   const v = allView;
-  if (!v || v.kind !== "catalog" || v.done || v.loading) return;
+  if (!v || v.kind !== "catalog" || v.done || v.loading || tab !== "all") return;
   v.loading = true;
-  $("allMore").replaceChildren(spinner());
+  $("allMore").replaceChildren(v.skip ? loadingEl() : "", ...(v.skip ? [] : skeleton(2)));
   send({ c: "catalog", key: v.key, skip: v.skip });
 }
 
@@ -799,194 +1142,239 @@ window.addEventListener("scroll", () => {
   if (tab === "all" && window.innerHeight + window.scrollY > document.body.scrollHeight - 800) loadMore();
 }, { passive: true });
 
-// Busca enquanto digita: espera uma pausa curta na digitação; Enter busca na hora
+// ---------------------------------------------------------------------------------------------
+// Buscar: enquanto digita (espera uma pausa curta), com as buscas recentes guardadas só aqui
+// ---------------------------------------------------------------------------------------------
+const RECENT_STORE = "strc-recent";
 let searchTimer = 0;
+let searching = false;
+const recentList = () => { try { return JSON.parse(localStorage.getItem(RECENT_STORE)) || []; } catch (err) { return []; } };
+function remember(q) {
+  const list = [q, ...recentList().filter((x) => x.toLocaleLowerCase() !== q.toLocaleLowerCase())].slice(0, 6);
+  try { localStorage.setItem(RECENT_STORE, JSON.stringify(list)); } catch (err) {}
+}
+function renderRecent() {
+  const show = !$("searchInput").value.trim();
+  const list = show ? recentList() : [];
+  if (!list.length) { $("searchRecent").replaceChildren(); return; }
+  const box = el("div", "recent");
+  box.append(el("h2", "sec-h", T("recentSearches")));
+  box.firstChild.style.padding = "0 0 10px";
+  for (const q of list) {
+    const b = el("button", "rc");
+    b.append(icon("i-clock"), el("span", "", q));
+    b.addEventListener("click", () => { $("searchInput").value = q; $("searchClear").hidden = false; runSearch(); });
+    box.append(b);
+  }
+  $("searchRecent").replaceChildren(box);
+}
 function runSearch() {
   clearTimeout(searchTimer);
   const q = $("searchInput").value.trim();
   if (q === lastQuery) return;
   lastQuery = q;
-  if (q.length < 2) { $("grid-search").replaceChildren(); return; }
-  $("grid-search").replaceChildren(spinner());
+  renderRecent();
+  if (q.length < 2) { setSearching(false); $("grid-search").replaceChildren(); return; }
+  setSearching(true);
+  $("grid-search").replaceChildren(el("p", "search-note", T("searchingPc")), ...skeleton(2));
   send({ c: "search", q });
 }
+function setSearching(on) {
+  searching = on;
+  $("searchForm").classList.toggle("loading", on);
+}
+function onSearch(m) {
+  if (m.q !== lastQuery) return;
+  setSearching(false);
+  const items = m.items || [];
+  if (m.error && !items.length) { $("grid-search").replaceChildren(emptyEl(`${T("loadError")}: ${m.error}`)); return; }
+  if (!items.length) { $("grid-search").replaceChildren(emptyEl(T("SEARCH_NO_RESULTS"))); return; }
+  remember(m.q);
+  // Separados por tipo, como no Stremio (séries e filmes)
+  const order = ["series", "movie"];
+  const types = [...new Set(items.map((it) => it.type))].sort((a, b) => ((order.indexOf(a) + 1) || 9) - ((order.indexOf(b) + 1) || 9));
+  const out = [];
+  types.forEach((type, k) => {
+    out.push(el("h2", "sec-h" + (k ? " gap" : ""), typeTitle(type)));
+    const grid = el("div", "grid");
+    grid.append(...items.filter((it) => it.type === type).map((it, i) => cardEl({ ...it, info: (it.info || "").replace(/^(Filme|Série|Movie|Series) · /, "") }, i)));
+    out.push(grid);
+  });
+  $("grid-search").replaceChildren(...out);
+}
 $("searchInput").addEventListener("input", () => {
+  $("searchClear").hidden = !$("searchInput").value;
   clearTimeout(searchTimer);
   searchTimer = setTimeout(runSearch, 450);
+  if (!$("searchInput").value.trim()) { lastQuery = ""; setSearching(false); $("grid-search").replaceChildren(); renderRecent(); }
 });
 $("searchForm").addEventListener("submit", (e) => {
   e.preventDefault();
   $("searchInput").blur();
   runSearch();
 });
+$("searchClear").addEventListener("click", () => {
+  $("searchInput").value = "";
+  $("searchClear").hidden = true;
+  lastQuery = "";
+  setSearching(false);
+  $("grid-search").replaceChildren();
+  renderRecent();
+  $("searchInput").focus();
+});
 
 // ---------------------------------------------------------------------------------------------
-// Detalhe: temporadas, episódios e fontes
+// Detalhe: temporadas, episódios e fontes (abrem ali mesmo, embaixo do episódio)
 // ---------------------------------------------------------------------------------------------
-let detail = null; // { type, id, name, poster, videoId, meta, season }
+let detail = null; // { type, id, name, poster, videoId, meta, season, open }
 let streamsFor = ""; // videoId das fontes mostradas
 
-function sheetHead(title, sub, poster) {
-  $("sheetTitle").textContent = title || "";
-  $("sheetSub").textContent = sub || "";
-  $("sheetPoster").src = safeImg(poster);
+function paintHead(name, sub, poster) {
+  const head = $("dHead");
+  $("detail").style.setProperty("--pc", posterColor(name));
+  head.style.setProperty("--pc", posterColor(name));
+  $("dLetter").textContent = initial(name);
+  const t = $("dTitle");
+  t.textContent = name || "";
+  t.className = "d-title " + sizeClass(name, 11, 20);
+  $("dSub").textContent = sub || "";
+  setImg($("dPoster"), safeImg(poster));
 }
 
-function openDetail(it) {
-  detail = { type: it.type, id: it.id, name: it.name, poster: it.poster, videoId: it.videoId || "", meta: null, season: null };
+function openDetail(it, resume = false) {
+  detail = { type: it.type, id: it.id, name: it.name, poster: it.poster, videoId: it.videoId || "", meta: null, season: null, open: "", resume };
   streamsFor = "";
-  sheetHead(it.name, T(it.type === "movie" ? "TYPE_movie" : "TYPE_series"), it.poster);
-  $("sheetBody").replaceChildren(spinner());
-  if (!$("sheet").open) $("sheet").showModal();
-  if (it.type === "movie") { askStreams(it.id, it.name); return; }
+  paintHead(it.name, cap(T(it.type === "movie" ? "kind_movie" : it.type === "series" ? "kind_series" : `TYPE_${it.type}`)), it.poster);
+  $("dResume").hidden = true;
+  $("dBody").replaceChildren(loadingEl());
+  openLayer($("detail"));
+  $("detail").scrollTop = 0;
+  if (it.type === "movie") { renderMovie(); return; }
   send({ c: "meta", type: it.type, id: it.id });
 }
 
-$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").close(); });
-$("sheet").addEventListener("close", () => { detail = null; streamsFor = ""; });
-
-function rowEl({ title, sub, img, hi, onTap }) {
-  const b = document.createElement("button");
-  b.className = "row" + (hi ? " hi" : "");
-  if (img !== undefined) {
-    const im = document.createElement("img");
-    im.alt = "";
-    im.loading = "lazy";
-    im.src = safeImg(img);
-    b.append(im);
-  }
-  const txt = document.createElement("span");
-  txt.className = "txt";
-  const t = document.createElement("div");
-  t.className = "t";
-  t.textContent = title;
-  txt.append(t);
-  if (sub) {
-    const c = document.createElement("div");
-    c.className = "c";
-    c.textContent = sub;
-    txt.append(c);
-  }
-  b.append(txt);
-  b.addEventListener("click", onTap);
-  return b;
+function renderMovie() {
+  const box = el("div", "movie-srcs");
+  box.append(el("h2", "sec-h", T("sources")));
+  const srcs = el("div", "srcs");
+  box.append(srcs);
+  $("dBody").replaceChildren(box);
+  askStreams(detail.id, srcs);
 }
-
-// Episódio como no Stremio: miniatura com a barra de progresso, título, data de lançamento e as
-// marcas ASSISTIDO (amarela) e EM BREVE (verde), com os textos do próprio Stremio
-function epRowEl(v, onTap) {
-  const b = document.createElement("button");
-  b.className = "row ep" + (v.id === detail.videoId ? " hi" : "");
-  const th = document.createElement("span");
-  th.className = "ep-thumb";
-  const im = document.createElement("img");
-  im.alt = "";
-  im.loading = "lazy";
-  im.src = safeImg(v.thumbnail);
-  th.append(im);
-  if (v.progress > 0 && !v.upcoming) {
-    const bar = document.createElement("span");
-    bar.className = "ep-bar";
-    const fill = document.createElement("i");
-    fill.style.width = `${Math.min(100, v.progress)}%`;
-    bar.append(fill);
-    th.append(bar);
-  }
-  const txt = document.createElement("span");
-  txt.className = "txt";
-  const t = document.createElement("div");
-  t.className = "t";
-  t.textContent = `${v.episode}. ${v.title || `${T("EPISODE")} ${v.episode}`}`;
-  txt.append(t);
-  const meta = document.createElement("div");
-  meta.className = "ep-meta";
-  if (v.released) {
-    const d = new Date(v.released);
-    if (!isNaN(d)) {
-      const s = document.createElement("span");
-      s.className = "ep-date";
-      s.textContent = d.toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" });
-      meta.append(s);
-    }
-  }
-  if (v.watched) {
-    const s = document.createElement("span");
-    s.className = "tag watched";
-    s.textContent = T("WATCHED");
-    meta.append(s);
-  }
-  if (v.upcoming) {
-    const s = document.createElement("span");
-    s.className = "tag upcoming";
-    s.textContent = T("UPCOMING");
-    meta.append(s);
-  }
-  txt.append(meta);
-  b.append(th, txt);
-  b.addEventListener("click", onTap);
-  return b;
-}
-
-const epLabel = (v) => `${v.season}x${v.episode}`; // como no título do player do Stremio
 
 function onMeta(m) {
   if (!detail || m.id !== detail.id) return;
-  if (m.error || !m.meta) { $("sheetBody").replaceChildren(emptyEl(`${T("loadError")}${m.error ? ": " + m.error : ""}`)); return; }
+  if (m.error || !m.meta) { $("dBody").replaceChildren(emptyEl(`${T("loadError")}${m.error ? ": " + m.error : ""}`)); return; }
   detail.meta = m.meta;
   const videos = m.meta.videos || [];
-  sheetHead(m.meta.name || detail.name, [m.meta.year, (() => { const n = new Set(videos.filter((v) => v.season > 0).map((v) => v.season)).size; return n > 1 ? `${n} ${T("SEASONS").toLocaleLowerCase()}` : n ? T("SEASON_NUMBER", { season: [...new Set(videos.filter((v) => v.season > 0).map((v) => v.season))][0] }) : ""; })()].filter(Boolean).join(" · "), m.meta.poster || detail.poster);
-  const cur = videos.find((v) => v.id === detail.videoId);
   const seasons = [...new Set(videos.map((v) => v.season))].sort((a, b) => (a === 0) - (b === 0) || a - b);
-  detail.season = cur ? cur.season : seasons.find((s) => s > 0) ?? seasons[0];
+  const real = seasons.filter((s) => s > 0);
+  const kind = cap(T(detail.type === "series" ? "kind_series" : "kind_movie"));
+  const sub = [kind, m.meta.year, real.length > 1 ? `${real.length} ${T("SEASONS").toLocaleLowerCase()}` : ""].filter(Boolean).join(", ");
+  paintHead(m.meta.name || detail.name, sub, m.meta.poster || detail.poster);
+  const cur = videos.find((v) => v.id === detail.videoId);
+  detail.season = cur ? cur.season : real[0] ?? seasons[0];
+  if (cur) {
+    $("dResumeText").textContent = T("resumeEp", { ep: epText(cur.season, cur.episode) });
+    $("dResume").hidden = false;
+  }
+  if (cur && detail.resume) { detail.open = cur.id; }
   renderEpisodes();
+  if (detail.open) $("dBody").querySelector(".ep.open")?.scrollIntoView({ block: "center" });
 }
+$("dResume").addEventListener("click", () => {
+  if (!detail?.meta) return;
+  const cur = (detail.meta.videos || []).find((v) => v.id === detail.videoId);
+  if (!cur) return;
+  detail.season = cur.season;
+  detail.open = cur.id;
+  renderEpisodes();
+  $("dBody").querySelector(".ep.open")?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 
 function renderEpisodes() {
   const meta = detail.meta;
   const videos = meta.videos || [];
   const body = [];
-  const cur = videos.find((v) => v.id === detail.videoId);
-  if (cur) {
-    body.push(rowEl({ title: `${T("LIBRARY_RESUME")}: ${epLabel(cur)}`, sub: cur.title || "", img: cur.thumbnail, hi: true, onTap: () => askStreams(cur.id, `${meta.name} ${epLabel(cur)}`) }));
-  }
   const seasons = [...new Set(videos.map((v) => v.season))].sort((a, b) => (a === 0) - (b === 0) || a - b);
   if (seasons.length > 1) {
-    const bar = document.createElement("div");
-    bar.className = "seasons";
+    const bar = el("div", "seasons");
+    bar.setAttribute("role", "tablist");
     for (const s of seasons) {
-      const b = document.createElement("button");
-      b.textContent = s === 0 ? T("extras") : T("SEASON_NUMBER", { season: s });
+      const b = el("button", "", s === 0 ? T("extras") : T("SEASON_NUMBER", { season: s }));
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(s === detail.season));
       b.classList.toggle("on", s === detail.season);
-      b.addEventListener("click", () => { detail.season = s; renderEpisodes(); });
+      b.addEventListener("click", () => { if (detail.season === s) return; detail.season = s; renderEpisodes(); });
       bar.append(b);
     }
     body.push(bar);
   }
   const eps = videos.filter((v) => v.season === detail.season).sort((a, b) => a.episode - b.episode);
   if (!eps.length) body.push(emptyEl(T("noEpisodes")));
-  for (const v of eps) body.push(epRowEl(v, () => askStreams(v.id, `${meta.name} ${epLabel(v)}`)));
-  $("sheetBody").replaceChildren(...body);
-  $("sheetBody").querySelector(".seasons .on")?.scrollIntoView({ inline: "center", block: "nearest" });
+  eps.forEach((v, i) => body.push(epEl(v, i)));
+  $("dBody").replaceChildren(...body);
+  $("dBody").querySelector(".seasons .on")?.scrollIntoView({ inline: "center", block: "nearest" });
+}
+
+// Episódio como no Stremio: número, título, data, ASSISTIDO e EM BREVE, e a barra do quanto já viu
+function epEl(v, i) {
+  const wrap = el("div", "ep" + (v.id === detail.open ? " open" : ""));
+  const b = el("button", "er" + (v.id === detail.videoId ? " cur" : ""));
+  b.style.animationDelay = `${Math.min(i, 12) * 25}ms`;
+  b.setAttribute("aria-expanded", String(v.id === detail.open));
+  b.append(el("span", "nu", String(v.episode)));
+  const tx = el("span", "tx");
+  tx.append(el("b", "", v.title || `${T("EPISODE")} ${v.episode}`));
+  const line = el("span");
+  const bits = [];
+  if (v.released) {
+    const d = new Date(v.released);
+    if (!isNaN(d)) bits.push(d.toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" }));
+  }
+  line.append(bits.join(""));
+  if (v.watched) { if (bits.length) line.append(". "); line.append(el("span", "tag", cap(T("WATCHED")))); }
+  if (v.upcoming) { if (bits.length) line.append(". "); line.append(el("span", "tag", cap(T("UPCOMING")))); }
+  tx.append(line);
+  b.append(tx);
+  if (v.watched && v.id !== detail.open) b.append(icon("i-check"));
+  else b.append(icon("i-down", "i arrow"));
+  wrap.append(b);
+  if (v.progress > 0 && !v.upcoming) {
+    const bar = el("span", "ep-bar");
+    const fill = el("u");
+    fill.style.width = `${Math.min(100, v.progress)}%`;
+    bar.append(fill);
+    wrap.append(bar);
+  }
+  if (v.id === detail.open) {
+    const srcs = el("div", "srcs");
+    wrap.append(srcs);
+    if (streamsFor === v.id && streamBox) { streamBox = srcs; renderStreams(); } else askStreams(v.id, srcs);
+  }
+  b.addEventListener("click", () => {
+    detail.open = detail.open === v.id ? "" : v.id;
+    if (!detail.open) streamsFor = "";
+    renderEpisodes();
+    if (detail.open) setTimeout(() => wrap.isConnected || $("dBody").querySelector(".ep.open")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+  });
+  return wrap;
 }
 
 let streamGroups = new Map(); // addon → itens
 let streamsPending = 0;
-let streamHead = [];     // voltar + título, fixos no topo das fontes
-let streamFilter = "all"; // addon escolhido no filtro (como o seletor de addons do Stremio)
-function askStreams(videoId, label) {
+let streamFilter = "all";     // addon escolhido no filtro (como o seletor de addons do Stremio)
+let streamBox = null;         // onde as fontes aparecem
+let streamsAll = false;       // "Ver mais fontes"
+const FIRST_SOURCES = 4;
+function askStreams(videoId, box) {
   streamsFor = videoId;
   streamGroups = new Map();
   streamsPending = 1;
   streamFilter = "all";
-  streamHead = [];
-  if (detail.meta && detail.type !== "movie") {
-    streamHead.push(rowEl({ title: "‹ " + cap(T("BACK")), onTap: () => { streamsFor = ""; renderEpisodes(); } }));
-  }
-  const h = document.createElement("div");
-  h.className = "group-title";
-  h.textContent = label;
-  streamHead.push(h);
-  $("sheetBody").replaceChildren(...streamHead, spinner());
+  streamsAll = false;
+  streamBox = box;
+  box.replaceChildren(loadingEl());
   send({ c: "streams", type: detail.type, id: detail.id, videoId });
 }
 
@@ -998,60 +1386,121 @@ function onStreams(m) {
 }
 
 function renderStreams() {
+  const box = streamBox;
+  if (!box || !box.isConnected) return;
   const groups = [...streamGroups.entries()].sort((a, b) => (Number(a[0]) || 0) - (Number(b[0]) || 0)).filter((e) => e[1].items.length);
-  const body = [...streamHead];
-  const total = groups.reduce((n, e) => n + e[1].items.length, 0);
+  const out = [];
   if (groups.length > 1) {
     // Filtro por addon: Todos ou um addon
-    const sel = document.createElement("select");
-    sel.className = "addon-filter";
-    const opt = (value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; return o; };
-    sel.append(opt("all", `${cap(T("ALL_ADDONS"))} (${total})`), ...groups.map(([k, g]) => opt(k, `${g.name} (${g.items.length})`)));
     if (streamFilter !== "all" && !streamGroups.has(streamFilter)) streamFilter = "all";
-    sel.value = streamFilter;
-    sel.addEventListener("change", () => { streamFilter = sel.value; renderStreams(); });
-    body.push(sel);
+    const chips = el("div", "chips");
+    const chip = (key, text) => {
+      const c = el("button", "chip", text);
+      c.setAttribute("aria-pressed", String(streamFilter === key));
+      c.addEventListener("click", () => { streamFilter = key; streamsAll = false; renderStreams(); });
+      return c;
+    };
+    chips.append(chip("all", T("all")), ...groups.map(([k, g]) => chip(k, g.name)));
+    out.push(chips);
   }
+  const list = [];
   for (const [k, { name: addon, items }] of groups) {
     if (streamFilter !== "all" && k !== streamFilter) continue;
-    const h = document.createElement("div");
-    h.className = "group-title";
-    h.textContent = `${addon} · ${items.length}`;
-    body.push(h);
-    for (const s of items) {
-      body.push(rowEl({
-        title: s.name || addon,
-        sub: s.title || "",
-        onTap: () => {
-          if (send({ c: "play", sid: s.sid })) { toast(T("openingOnPc")); $("sheet").close(); showTab("ctl"); }
-        }
-      }));
-    }
+    for (const s of items) list.push({ s, addon });
   }
-  if (streamsPending) body.push(spinner());
-  else if (!total) body.push(emptyEl(T("NO_STREAMS_FROM_ADDONS")));
-  $("sheetBody").replaceChildren(...body);
+  const shown = streamsAll ? list : list.slice(0, FIRST_SOURCES);
+  shown.forEach(({ s, addon }, i) => {
+    const b = el("button", "src");
+    b.dataset.sid = s.sid;
+    if (s.sid === busySid) b.classList.add(opening ? "busy" : "done");
+    b.style.animationDelay = `${Math.min(i, 8) * 30}ms`;
+    const tx = el("span", "tx");
+    tx.append(el("b", "", s.name || addon));
+    if (s.title) tx.append(el("span", "", s.title));
+    if (s.name && groups.length > 1) tx.append(el("i", "", addon));
+    const go = el("span", "go");
+    go.append(icon("s-play", "ico"), el("span", "spin"), icon("i-check", "i ok"));
+    b.append(tx, go);
+    b.addEventListener("click", () => playSource(s, b));
+    out.push(b);
+  });
+  if (list.length > shown.length) {
+    const more = el("button", "more-src", T("moreSources", { n: list.length - shown.length }));
+    more.addEventListener("click", () => { streamsAll = true; renderStreams(); });
+    out.push(more);
+  }
+  if (streamsPending) out.push(loadingEl());
+  else if (!list.length) out.push(emptyEl(T("NO_STREAMS_FROM_ADDONS")));
+  box.replaceChildren(...out);
+}
+
+// Tocar uma fonte: a bolinha gira até o vídeo abrir no PC, aí vira um "pronto" e o controle abre
+let opening = null; // { at, from }
+let busySid = "";
+let openingTimer = 0;
+function playSource(s, b) {
+  if (opening) return;
+  if (!send({ c: "play", sid: s.sid })) return;
+  busySid = s.sid;
+  b.classList.add("busy");
+  const p = st.player;
+  opening = { at: performance.now(), from: p ? `${p.title}|${Math.round(p.duration || 0)}` : "" };
+  toast(T("openingOnPc"), { spin: true, hold: true });
+  clearTimeout(openingTimer);
+  openingTimer = setTimeout(() => stopOpening(false), 25000);
+  renderPlayer();
+}
+function stopOpening(ok) {
+  if (!opening) return;
+  opening = null;
+  clearTimeout(openingTimer);
+  for (const b of document.querySelectorAll(".src.busy")) { b.classList.remove("busy"); if (ok) b.classList.add("done"); }
+  if (!ok) busySid = "";
+  if (ok) {
+    toast(T("playingOnPc"));
+    setTimeout(() => {
+      busySid = "";
+      if (layers[layers.length - 1]?.id === "detail") { swapLayer($("ctl")); openCtl(); } else if (!isOpen("ctl")) openCtl();
+    }, 650);
+  } else hideToast();
+  renderPlayer();
+}
+function clearBusy() {
+  for (const b of document.querySelectorAll(".busy")) b.classList.remove("busy");
 }
 
 // ---------------------------------------------------------------------------------------------
 // Controle
 // ---------------------------------------------------------------------------------------------
+function togglePlay() {
+  if (!st.player || !connected()) return;
+  send({ c: "toggle" });
+  toggledAt = performance.now();
+  st.player.time = curTime();
+  stAt = performance.now();
+  st.player.paused = !st.player.paused;
+  toast(T(st.player.paused ? "pausedOnPc" : "playingOnPc"));
+  $("btnPlay").classList.remove("bump");
+  void $("btnPlay").offsetWidth;
+  $("btnPlay").classList.add("bump");
+  if (navigator.vibrate) navigator.vibrate(8);
+  renderPlayer();
+}
+$("btnPlay").addEventListener("click", togglePlay);
 document.querySelector(".controls").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-cmd]");
   if (!b || !st.player) return;
   const cmd = b.dataset.cmd;
-  if (cmd === "toggle") {
-    send({ c: "toggle" });
-    st.player.time = curTime();
-    stAt = performance.now();
-    st.player.paused = !st.player.paused;
-    renderPlayer();
-  } else {
-    const by = cmd === "fwd" ? 10 : -10;
-    send({ c: "skip", by });
-    st.player.time = Math.max(0, curTime() + by);
-    stAt = performance.now();
-  }
+  if (cmd === "toggle") { togglePlay(); return; }
+  const by = cmd === "fwd" ? 10 : -10;
+  if (!send({ c: "skip", by })) return;
+  st.player.time = Math.max(0, curTime() + by);
+  stAt = performance.now();
+  b.style.setProperty("--k", by > 0 ? "30deg" : "-30deg");
+  b.classList.remove("kick");
+  void b.offsetWidth;
+  b.classList.add("kick");
+  toast(T(by > 0 ? "skippedFwd" : "skippedBack"));
 });
 
 const seek = $("seek");
@@ -1066,10 +1515,10 @@ seek.addEventListener("change", () => {
     send({ c: "seek", time });
     st.player.time = time;
     stAt = performance.now();
+    toast(T("seekTo", { t: fmt(time) }));
   }
   seeking = false;
 });
-
 // ---------------------------------------------------------------------------------------------
 // Volume: roda deitada (0 a 200, como o Stremio). Arrastar para os lados gira a roda; soltar com
 // força deixa ela girar mais um pouco. Os botões - e + mudam de 5 em 5 (segurar repete).
@@ -1140,7 +1589,7 @@ function volSet(v, { now = false } = {}) {
   if (!st.player) return;
   st.player.volume = n;
   const flush = () => { volTimer = 0; if (n !== volSent) { volSent = n; send({ c: "volume", level: n }); } };
-  if (now) { clearTimeout(volTimer); flush(); } else if (!volTimer) volTimer = setTimeout(() => flush(), 120);
+  if (now) { clearTimeout(volTimer); flush(); volToast(n); } else if (!volTimer) volTimer = setTimeout(() => flush(), 120);
 }
 
 // Valor vindo do PC: gira até lá com animação curta
@@ -1264,16 +1713,19 @@ for (const [id, d] of [["volDown", -VOL_STEP], ["volUp", VOL_STEP]]) {
 }
 new ResizeObserver(() => drawWheel()).observe(wheel);
 
+// Aviso do volume, uma vez quando o valor para de mudar
+let volToastTimer = 0;
+function volToast(n) {
+  clearTimeout(volToastTimer);
+  volToastTimer = setTimeout(() => toast(T("volumeN", { n: TV && volNow !== null && volNow !== n ? `${volNow} → ${n}` : n })), 350);
+}
+
 $("btnFs").addEventListener("click", () => {
   if (!st.player) return;
-  send({ c: "fs", on: !st.player.fs });
+  if (!send({ c: "fs", on: !st.player.fs })) return;
   st.player.fs = !st.player.fs;
+  toast(T(st.player.fs ? "fsOn" : "fsOff"));
   renderPlayer();
-});
-
-$("closedView").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-open]");
-  if (b) send({ c: "open", p: b.dataset.open }); // o PC responde com o aviso
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1304,29 +1756,34 @@ function onPopts(o) {
 
 function renderPopts() {
   const o = popts;
-  $("popts").hidden = !o || !st.player;
-  if (!o) return;
+  const has = !!o && !!st.player;
+  for (const id of ["btnSubs", "btnAudio", "btnSpeed", "btnScale", "btnNext"]) $(id).hidden = !has;
+  for (const b of document.querySelectorAll("[data-menu]")) b.hidden = !st.player;
+  if (!has) { if ($("speedSheet").open) $("speedSheet").close(); return; }
   const sel = o.subs[o.subSel];
   $("subsVal").textContent = sel ? langName(sel.lang) : T("SUBTITLES_DISABLED");
-  const au = o.audio[o.audioSel];
-  $("audioVal").textContent = au ? langName(au.lang) + (au.label ? " · " + au.label : "") : "";
-  $("btnAudio").disabled = !o.can.audio || o.audio.length < 2;
   $("btnSubs").disabled = !o.can.sub;
+  const au = o.audio[o.audioSel];
+  $("audioVal").textContent = au ? langName(au.lang) + (au.label ? " " + au.label : "") : "";
+  $("btnAudio").disabled = !o.can.audio || o.audio.length < 2;
   $("scaleVal").textContent = o.scale || "";
+  $("btnScale").hidden = !o.scale;
   $("btnNext").hidden = !o.next;
-  if (o.next) $("nextVal").textContent = o.next.season != null ? o.next.season + "x" + o.next.episode : o.next.title || "";
+  if (o.next) $("nextVal").textContent = o.next.season != null ? epText(o.next.season, o.next.episode) : o.next.title || "";
+  $("btnSpeed").hidden = !o.can.speed && !o.speed;
+  $("btnSpeed").disabled = !o.can.speed;
   // Enquanto arrasta (ou logo depois), o valor do celular manda; depois, o do PC
   if (!speedDragging && performance.now() > speedHoldUntil) {
     $("speedSlider").value = o.speed;
     $("speedVal").textContent = speedText(o.speed);
     setFill($("speedSlider"));
   }
+  $("speedChip").textContent = speedText(Number($("speedSlider").value));
   $("speedSlider").disabled = !o.can.speed;
   const shown = Number($("speedSlider").value);
   $("speeds").replaceChildren(...SPEEDS.map((s) => {
-    const b = document.createElement("button");
-    b.textContent = speedText(s);
-    b.classList.toggle("on", Math.abs(s - shown) < 0.001);
+    const b = el("button", "chip", speedText(s));
+    b.setAttribute("aria-pressed", String(Math.abs(s - shown) < 0.001));
     b.disabled = !o.can.speed;
     b.addEventListener("click", () => setSpeed(s));
     return b;
@@ -1347,7 +1804,7 @@ $("speedSlider").addEventListener("input", () => {
   const s = Number($("speedSlider").value);
   $("speedVal").textContent = speedText(s);
   setFill($("speedSlider"));
-  for (const b of $("speeds").children) b.classList.toggle("on", b.textContent === speedText(s));
+  for (const b of $("speeds").children) b.setAttribute("aria-pressed", String(b.textContent === speedText(s)));
   clearTimeout(speedTimer);
   speedTimer = setTimeout(() => pset("speed", s), 150);
 });
@@ -1356,6 +1813,7 @@ $("speedSlider").addEventListener("change", () => {
   speedDragging = false;
   setSpeed(Number($("speedSlider").value));
 });
+$("btnSpeed").addEventListener("click", () => { if (popts) { renderPopts(); $("speedSheet").showModal(); } });
 
 function pset(what, value) {
   if (popts && what === "speed") { popts.speed = value; renderPopts(); }
@@ -1371,29 +1829,44 @@ function openOpt(kind) {
   if (!$("optSheet").open) $("optSheet").showModal();
 }
 
-function optRow(text, sub, on, onTap) {
-  const b = rowEl({ title: text, sub, hi: on, onTap });
-  b.classList.add("opt-row");
+// Uma opção da lista, com a marca verde na escolhida
+function optRow(text, sub, on, onTap, i = 0) {
+  const b = el("button", "opt" + (on ? " on" : ""));
+  b.style.animationDelay = `${Math.min(i, 10) * 20}ms`;
+  b.setAttribute("aria-pressed", String(!!on));
+  const tx = el("span", "tx");
+  tx.append(el("b", "", text));
+  if (sub) tx.append(el("span", "", sub));
+  const mark = el("span", "mark");
+  if (on) mark.append(icon("i-check"));
+  b.append(tx, mark);
+  b.addEventListener("click", onTap);
   return b;
 }
 
 function stepper(label, value, onMinus, onPlus) {
-  const d = document.createElement("div");
-  d.className = "stepper";
-  const l = document.createElement("span");
-  l.className = "stepper-l";
-  l.textContent = label;
-  const minus = document.createElement("button");
-  minus.textContent = "−";
+  const d = el("div", "stepper");
+  const minus = el("button");
+  minus.append(icon("i-minus"));
+  minus.setAttribute("aria-label", `${label} -`);
   minus.addEventListener("click", onMinus);
-  const v = document.createElement("span");
-  v.className = "stepper-v";
-  v.textContent = value;
-  const plus = document.createElement("button");
-  plus.textContent = "+";
+  const plus = el("button");
+  plus.append(icon("i-plus"));
+  plus.setAttribute("aria-label", `${label} +`);
   plus.addEventListener("click", onPlus);
-  d.append(l, minus, v, plus);
+  d.append(el("span", "stepper-l", label), minus, el("span", "stepper-v", value), plus);
   return d;
+}
+
+function chipRow(items) {
+  const chips = el("div", "chips opt-chips");
+  for (const [text, on, onTap] of items) {
+    const b = el("button", "chip", text);
+    b.setAttribute("aria-pressed", String(!!on));
+    b.addEventListener("click", onTap);
+    chips.append(b);
+  }
+  return chips;
 }
 
 function renderOptSheet() {
@@ -1405,42 +1878,37 @@ function renderOptSheet() {
   const body = [];
   if (kind === "audio") {
     $("optTitle").textContent = cap(T("AUDIO"));
-    for (const t of o.audio) body.push(optRow(langName(t.lang), t.label, t.i === o.audioSel, () => pset("audio", t.i)));
+    o.audio.forEach((t, i) => body.push(optRow(langName(t.lang), t.label, t.i === o.audioSel, () => pset("audio", t.i), i)));
   } else {
     $("optTitle").textContent = cap(T("SUBTITLES"));
     // Como no menu do Stremio: idiomas, depois as variantes do idioma escolhido
     const langs = [...new Set(o.subs.map((s) => normLang(s.lang)))];
-    const chips = document.createElement("div");
-    chips.className = "seasons";
-    const chip = (text, on, onTap) => { const b = document.createElement("button"); b.textContent = text; b.classList.toggle("on", on); b.addEventListener("click", onTap); return b; };
-    chips.append(chip(T("SUBTITLES_DISABLED"), o.subSel < 0, () => pset("sub", -1)));
-    for (const l of langs) chips.append(chip(langName(l), subLang === l, () => { subLang = l; renderOptSheet(); }));
-    body.push(chips);
-    if (subLang !== null) {
-      for (const s of o.subs.filter((x) => normLang(x.lang) === subLang)) body.push(optRow(s.label || langName(s.lang), s.origin, s.i === o.subSel, () => pset("sub", s.i)));
-    }
     if (o.subSel >= 0) {
-      const set = document.createElement("div");
-      set.className = "steppers";
+      const set = el("div", "steppers");
       if (o.can.delay) set.append(stepper(cap(T("SUBSPICKER_DELAY")), numFmt(Math.round(o.delay / 10) / 100) + "s", () => pset("delay", o.delay - 250), () => pset("delay", o.delay + 250)));
       if (o.can.size) set.append(stepper(cap(T("SUBSPICKER_SIZE")), o.size + "%", () => pset("size", o.size - 25), () => pset("size", o.size + 25)));
       if (o.can.offset) set.append(stepper("↕", o.offset + "%", () => pset("offset", o.offset - 1), () => pset("offset", o.offset + 1)));
-      body.unshift(set);
+      if (set.children.length) body.push(set);
+    }
+    body.push(chipRow([[T("SUBTITLES_DISABLED"), o.subSel < 0, () => pset("sub", -1)],
+      ...langs.map((l) => [langName(l), subLang === l, () => { subLang = l; renderOptSheet(); }])]));
+    if (subLang !== null) {
+      o.subs.filter((x) => normLang(x.lang) === subLang).forEach((s, i) => body.push(optRow(s.label || langName(s.lang), s.origin, s.i === o.subSel, () => pset("sub", s.i), i)));
     }
   }
-  const scroll = $("optBody").scrollTop;
+  const scroll = $("optSheet").scrollTop;
   $("optBody").replaceChildren(...body);
-  $("optBody").scrollTop = scroll;
+  $("optSheet").scrollTop = scroll;
 }
 
 $("btnSubs").addEventListener("click", () => openOpt("subs"));
 $("btnAudio").addEventListener("click", () => openOpt("audio"));
 $("btnScale").addEventListener("click", () => pset("scale", 0));
-$("btnNext").addEventListener("click", () => pset("next", 0));
-$("optSheet").addEventListener("click", (e) => { if (e.target === $("optSheet")) $("optSheet").close(); });
-// Com a aba Controle aberta, as opções acompanham o que muda no PC
+$("btnNext").addEventListener("click", () => { pset("next", 0); toast(T("nextOn")); });
+for (const id of ["optSheet", "speedSheet", "loginSheet"]) $(id).addEventListener("click", (e) => { if (e.target === $(id)) $(id).close(); });
+// Com o controle aberto, as opções acompanham o que muda no PC
 setInterval(() => {
-  if (tab !== "ctl" || !connected()) return;
+  if (!isOpen("ctl") || !connected()) return;
   if (st.player) send({ c: "popts" });
   if (TV) return;
   send({ c: "hdr" });
@@ -1462,50 +1930,37 @@ for (const b of document.querySelectorAll("[data-menu]")) b.addEventListener("cl
   menuWhat = b.dataset.menu;
   $("optSheet").dataset.kind = "menu";
   $("optTitle").textContent = menuTitle(menuWhat);
-  const wait = document.createElement("p");
-  wait.className = "acc-hint";
-  wait.textContent = T("menuOpening");
-  $("optBody").replaceChildren(spinner(), wait);
+  const wait = el("p", "hint", T("menuOpening"));
+  const dots = el("div", "dots center");
+  dots.append(el("i"), el("i"), el("i"));
+  $("optBody").replaceChildren(dots, wait);
   if (!$("optSheet").open) $("optSheet").showModal();
   askMenu({ c: "menu" });
 });
 
 function onMenu(m) {
-  const value = document.querySelector(`[data-menu="${CSS.escape(String(m.what))}"] .popt-v`);
+  const value = document.querySelector(`[data-menu="${CSS.escape(String(m.what))}"] em`);
   const cols = Array.isArray(m.cols) ? m.cols : [];
-  if (value && !m.error) value.textContent = cols.map((c) => c.find((o) => o.on)?.name).filter(Boolean).join(" · ");
+  if (value && !m.error) value.textContent = cols.map((c) => c.find((o) => o.on)?.name).filter(Boolean).join(", ");
   if (!$("optSheet").open || $("optSheet").dataset.kind !== "menu" || m.what !== menuWhat) return;
   $("optBody").classList.remove("menu-busy");
-  const hint = (text) => { const p = document.createElement("p"); p.className = "acc-hint"; p.textContent = text; return p; };
   if (m.error) {
-    const again = document.createElement("button");
-    again.className = "btn";
-    again.textContent = T("menuAgain");
+    const again = el("button", "btn", T("menuAgain"));
     again.addEventListener("click", () => askMenu({ c: "menu", fresh: true }));
-    $("optBody").replaceChildren(hint(T(m.error)), again);
+    $("optBody").replaceChildren(el("p", "lead", T(m.error)), again);
     return;
   }
   const tap = (col, i, o) => () => askMenu({ c: "menuPick", col, i, key: [o.name, ...(o.parts || [])].join("|") });
   const body = [];
   const last = cols.length - 1;
   cols.forEach((list, col) => {
-    if (col < last) { // idiomas, como no menu do Stremio
-      const chips = document.createElement("div");
-      chips.className = "seasons";
-      list.forEach((o, i) => {
-        const b = document.createElement("button");
-        b.textContent = o.name;
-        b.classList.toggle("on", !!o.on);
-        b.addEventListener("click", tap(col, i, o));
-        chips.append(b);
-      });
-      body.push(chips);
-    } else list.forEach((o, i) => body.push(optRow(o.name, (o.parts || []).join(" · "), !!o.on, tap(col, i, o))));
+    if (col < last) body.push(chipRow(list.map((o, i) => [o.name, !!o.on, tap(col, i, o)]))); // idiomas, como no menu do Stremio
+    else list.forEach((o, i) => body.push(optRow(o.name, (o.parts || []).join(", "), !!o.on, tap(col, i, o), i)));
   });
-  body.push(hint(T("menuNote")));
-  const scroll = $("optBody").scrollTop;
+  body.push(el("p", "hint", T("menuNote")));
+  const scroll = $("optSheet").scrollTop;
   $("optBody").replaceChildren(...body);
-  $("optBody").scrollTop = scroll;
+  $("optSheet").scrollTop = scroll;
 }
 
 // HDR do Windows (no monitor onde está o Stremio): liga e desliga, com o estado ao vivo
@@ -1519,15 +1974,16 @@ function onHdr(d) {
 function renderHdr() {
   $("hdrRow").hidden = !hdr || !hdr.supported || !st.stremio;
   if (!hdr) return;
-  $("hdrSwitch").classList.toggle("on", !!hdr.on);
-  $("hdrSwitch").setAttribute("aria-checked", String(!!hdr.on));
+  $("hdrRow").setAttribute("aria-pressed", String(!!hdr.on));
+  $("hdrVal").textContent = T(hdr.on ? "hdrOn" : "hdrOff");
+  $("hdrRow").title = T("hdrSub");
 }
 $("hdrRow").addEventListener("click", () => {
   if (!hdr) return;
   hdr.on = !hdr.on;
   renderHdr();
   hdrHoldUntil = performance.now() + 2500;
-  send({ c: "hdrSet", on: hdr.on });
+  if (send({ c: "hdrSet", on: hdr.on })) toast(T(hdr.on ? "hdrOnMsg" : "hdrOffMsg"));
 });
 
 // Player externo (Configurações do Stremio): as opções que o próprio Stremio oferece no PC.
@@ -1552,17 +2008,15 @@ function renderXplayerSheet() {
   const x = xplayer;
   if (!x) { $("optSheet").close(); return; }
   $("optTitle").textContent = cap(x.title || T("SETTINGS_PLAY_IN_EXTERNAL_PLAYER"));
-  const note = document.createElement("div");
-  note.className = "popt-title";
-  note.textContent = T("xplayerNext");
-  const body = x.opts.map((o) => optRow(o.name, "", o.id === x.cur, () => {
+  const body = x.opts.map((o, i) => optRow(o.name, "", o.id === x.cur, () => {
     x.cur = o.id;
     renderXplayer();
     renderXplayerSheet();
     xplayerHoldUntil = performance.now() + 2000;
     send({ c: "xplayerSet", id: o.id });
-  }));
-  $("optBody").replaceChildren(note, ...body);
+    toast(T("xplayerNext"));
+  }, i));
+  $("optBody").replaceChildren(el("p", "sheet-note", T("xplayerNext")), ...body);
 }
 $("xplayerRow").addEventListener("click", () => {
   if (!xplayer) return;
@@ -1572,57 +2026,131 @@ $("xplayerRow").addEventListener("click", () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Contas do Stremio salvas no PC: tocar no e-mail do topo abre a lista; tocar numa conta troca o
-// Stremio do PC para ela. As sessões ficam no PC (criptografadas); aqui só e-mail e foto.
+// Onde assistir: PC e TV deste celular, e as contas do Stremio salvas no PC (ou na TV). Tocar numa
+// conta troca o Stremio para ela. As sessões ficam no PC (criptografadas); aqui só e-mail e foto.
 // ---------------------------------------------------------------------------------------------
-function renderAccountsSheet(list) {
-  const rows = (Array.isArray(list) ? list : []).map((acc) => {
-    const b = document.createElement("div");
-    b.className = "row acc" + (acc.current ? " hi" : "");
-    const av = document.createElement("span");
-    av.className = "acc-av";
-    const url = safeImg(acc.avatar);
-    if (url) { const im = document.createElement("img"); im.alt = ""; im.src = url; av.append(im); }
-    else av.textContent = (acc.email || "?")[0].toUpperCase();
-    const txt = document.createElement("span");
-    txt.className = "txt";
-    const t = document.createElement("div");
-    t.className = "t";
-    t.textContent = acc.email || "Stremio";
-    txt.append(t);
-    if (acc.current || acc.invalid) {
-      const c = document.createElement("div");
-      c.className = acc.invalid ? "acc-bad" : "c";
-      c.textContent = T(acc.invalid ? "accRelogin" : "accCurrent");
-      txt.append(c);
+let devEditing = false;
+let accEditing = false;
+let accList = null;
+
+function openTelas() {
+  devEditing = false;
+  accEditing = false;
+  $("accTitle").textContent = T("accTitle");
+  $("accHint").textContent = T("accHint");
+  renderDevices();
+  if (accList === null) $("accBody").replaceChildren(loadingEl());
+  else renderAccountsList(accList);
+  if (connected() && st.stremio) send({ c: "accounts" });
+  $("accTitle").parentElement.hidden = !st.stremio;
+  $("accBody").hidden = !st.stremio;
+  $("accHint").hidden = !st.stremio;
+  openLayer($("telas"));
+}
+for (const id of ["devBtn", "accBtn", "ctlDev"]) $(id).addEventListener("click", openTelas);
+
+const answers = (d) => fetch(`http://${d.h}/manifest.webmanifest`, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) })
+  .then(() => true, () => false);
+
+function renderDevices() {
+  $("devEdit").textContent = T(devEditing ? "editDone" : "edit");
+  const list = devices.filter((d) => !d.x);
+  $("devEdit").hidden = !list.some((d) => d.h !== location.host);
+  if (!list.some((d) => d.h === location.host)) list.push({ h: location.host, t: TV ? "tv" : "pc", k: secret });
+  const dupe = (d) => list.filter((o) => deviceLabel(o) === deviceLabel(d)).length > 1;
+  const rows = list.sort((a, b) => (b.h === location.host) - (a.h === location.host) || deviceLabel(a).localeCompare(deviceLabel(b))).map((d, i) => {
+    const here = d.h === location.host;
+    const b = el("button", "dv" + (here ? " here" : ""));
+    b.style.animationDelay = `${i * 70}ms`;
+    const tx = el("span", "tx");
+    tx.append(el("span", "dn", deviceLabel(d)));
+    const ds = el("span", "ds");
+    const host = dupe(d) ? ` (${d.h.replace(/:\d+$/, "")})` : "";
+    const dots = () => { const s = el("span", "dots"); s.append(el("i"), el("i"), el("i")); return s; };
+    if (here) {
+      const on = connected();
+      ds.append((on ? T(st.stremio ? "devHereOpen" : "devHereClosed") : T("devHereWait")) + host);
+      if (!on) ds.append(dots());
+    } else { ds.append(T("devChecking") + host); ds.append(dots()); }
+    tx.append(ds);
+    b.append(tx);
+    if (here) b.append(el("span", "use", T("devUsing")));
+    else if (devEditing) {
+      const x = el("span", "x-btn");
+      x.setAttribute("role", "button");
+      x.setAttribute("aria-label", T("accForget"));
+      x.append(icon("i-x"));
+      x.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!confirm(T("devForgetAsk", { name: deviceLabel(d) }))) return;
+        addDevices([{ ...d, at: Date.now(), x: 1 }]);
+        renderDevices();
+      });
+      b.append(x);
     }
-    const x = document.createElement("button");
-    x.className = "acc-x";
-    x.setAttribute("aria-label", T("accForget"));
-    x.textContent = "×";
-    x.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (confirm(T("accForgetAsk", { name: acc.email }))) send({ c: "accForget", id: acc.id });
-    });
-    b.append(av, txt);
-    if (!acc.current || TV) b.append(x);
+    if (!here) answers(d).then((on) => { if (b.isConnected) ds.replaceChildren(T(on ? "devOn" : "devOff") + host); });
     b.addEventListener("click", () => {
-      if (TV && acc.invalid) { send({ c: "accAdd" }); return; }
-      if (acc.current) return;
-      if (send({ c: "accSwitch", id: acc.id })) $("accSheet").close();
+      if (here) { closeLayer(); return; }
+      ds.replaceChildren(T("devSwitching"));
+      toast(T("devSwitching"), { spin: true });
+      openDevice(d);
     });
     return b;
   });
-  $("accBody").replaceChildren(...(rows.length ? rows : [emptyEl(T("accNone"))]));
+  $("devBody").replaceChildren(...rows);
+}
+$("devEdit").addEventListener("click", () => { devEditing = !devEditing; renderDevices(); });
+
+// Confere antes de sair desta página: com o outro desligado, o navegador só mostraria um erro
+async function openDevice(d) {
+  if (!(await answers(d)) && !confirm(T("devOpenAnyway", { name: deviceLabel(d) }))) { renderDevices(); hideToast(); return; }
+  location.href = `http://${d.h}/#k=${d.k}&d=${packDevices()}`;
 }
 
-$("profile").addEventListener("click", () => {
-  if (!connected() || !st.stremio) return;
-  $("accBody").replaceChildren(spinner());
-  if (!$("accSheet").open) $("accSheet").showModal();
-  send({ c: "accounts" });
-});
-$("accAdd").addEventListener("click", () => { if (send({ c: "accAdd" })) $("accSheet").close(); });
+function renderAccountsList(list) {
+  accList = Array.isArray(list) ? list : [];
+  $("accEdit").textContent = T(accEditing ? "editDone" : "edit");
+  $("accEdit").hidden = !accList.length;
+  const items = accList.map((acc, i) => {
+    const b = el("button", "ac" + (acc.current ? " cur" : ""));
+    b.style.animationDelay = `${i * 50}ms`;
+    const av = el("span", "av" + (acc.current ? " cream" : ""), initial(acc.email || "S"));
+    const url = safeImg(acc.avatar);
+    if (url) { const im = imgEl(url); if (im) { im.loading = "eager"; av.append(im); } }
+    b.append(av, el("span", "nm", shortName(acc.email)));
+    const st2 = el("span", "st" + (acc.invalid ? " bad" : ""), T(acc.invalid ? "accReloginShort" : acc.current ? "accCurrent" : "accTap"));
+    b.append(st2);
+    b.setAttribute("aria-label", `${acc.email || "Stremio"}, ${st2.textContent}`);
+    if (accEditing && (!acc.current || TV)) {
+      const x = el("span", "x-btn");
+      x.setAttribute("role", "button");
+      x.setAttribute("aria-label", T("accForget"));
+      x.append(icon("i-x"));
+      x.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (confirm(T("accForgetAsk", { name: acc.email }))) send({ c: "accForget", id: acc.id });
+      });
+      b.append(x);
+    }
+    b.addEventListener("click", () => {
+      if (TV && acc.invalid) { send({ c: "accAdd" }); return; }
+      if (acc.current) return;
+      if (send({ c: "accSwitch", id: acc.id })) { b.classList.add("busy"); toast(T("accSwitching"), { spin: true, hold: true }); }
+    });
+    return b;
+  });
+  const add = el("button", "ac add");
+  const plus = el("span", "av");
+  plus.append(icon("i-plus"));
+  add.append(plus, el("span", "nm", T("accAddShort")), el("span", "st", T("accAddSub")));
+  add.addEventListener("click", () => {
+    if (!send({ c: "accAdd" })) return;
+    if (!TV) { toast(T("accAddHint")); closeLayer(); }
+  });
+  items.push(add);
+  $("accBody").replaceChildren(...items);
+}
+$("accEdit").addEventListener("click", () => { accEditing = !accEditing; renderAccountsList(accList); });
 
 // Entrar na conta pela TV: a TV pede um código ao Stremio e o celular abre o site dele para confirmar.
 // A senha nunca passa por esta página.
@@ -1639,69 +2167,52 @@ function onLogin(m) {
   loginFrom = st.stremio?.profile ?? "";
   $("loginLink").href = m.url;
   $("loginCode").textContent = T("loginCode", { code: m.code });
-  if ($("accSheet").open) $("accSheet").close();
+  if (isOpen("telas")) closeLayer();
   if (!sheet.open) sheet.showModal();
 }
-$("loginSheet").addEventListener("click", (e) => { if (e.target === $("loginSheet")) $("loginSheet").close(); });
 $("loginSheet").addEventListener("close", () => { loginFrom = null; });
-$("accSheet").addEventListener("click", (e) => { if (e.target === $("accSheet")) $("accSheet").close(); });
 
-// ---------------------------------------------------------------------------------------------
-// Trocar entre PC e TV
-// ---------------------------------------------------------------------------------------------
-$("devBtn").textContent = TV ? "TV" : "PC";
-const answers = (d) => fetch(`http://${d.h}/manifest.webmanifest`, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) })
-  .then(() => true, () => false);
-
-function renderDevices() {
-  const rows = devices.filter((d) => !d.x).sort((a, b) => deviceLabel(a).localeCompare(deviceLabel(b))).map((d) => {
-    const here = d.h === location.host;
-    const b = rowEl({ title: deviceLabel(d), sub: here ? T("devCurrent") : "…", hi: here, onTap: () => { if (!here) openDevice(d); } });
-    if (here) return b;
-    answers(d).then((on) => { b.querySelector(".c").textContent = T(on ? "devOn" : "devOff"); });
-    const x = document.createElement("span");
-    x.className = "acc-x dev-x";
-    x.setAttribute("role", "button");
-    x.setAttribute("aria-label", T("accForget"));
-    x.textContent = "×";
-    x.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!confirm(T("devForgetAsk", { name: deviceLabel(d) }))) return;
-      addDevices([{ ...d, at: Date.now(), x: 1 }]);
-      renderDevices();
-    });
-    b.append(x);
-    return b;
-  });
-  $("devBody").replaceChildren(...rows);
-}
-
-// Confere antes de sair desta página: com o outro desligado, o navegador só mostraria um erro
-async function openDevice(d) {
-  if (!(await answers(d)) && !confirm(T("devOpenAnyway", { name: deviceLabel(d) }))) return;
-  location.href = `http://${d.h}/#k=${d.k}&d=${packDevices()}`;
-}
-
-$("devBtn").addEventListener("click", () => { renderDevices(); $("devSheet").showModal(); });
-$("devSheet").addEventListener("click", (e) => { if (e.target === $("devSheet")) $("devSheet").close(); });
 // O leitor de QR recebe a lista, para o aparelho novo já abrir sabendo dos outros
 for (const a of document.querySelectorAll(".scan-btn")) a.addEventListener("click", () => { a.href = `${HOME}#scan&d=${packDevices()}`; });
 
 // ---------------------------------------------------------------------------------------------
+// Aviso discreto (pílula creme): o que o app acabou de fazer
+// ---------------------------------------------------------------------------------------------
 let toastTimer = 0;
-function toast(text) {
+let toastText = "";
+let toastAt = 0;
+function toast(text, { spin = false, hold = false } = {}) {
+  text = String(text || "");
+  if (!text) return;
   const t = $("toast");
-  t.textContent = String(text || "");
+  if (text === toastText && performance.now() - toastAt < 1200 && t.classList.contains("on")) return;
+  toastText = text;
+  toastAt = performance.now();
+  t.replaceChildren(...(spin ? [el("span", "spin")] : []), text);
   t.classList.add("on");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("on"), 2600);
+  toastTimer = setTimeout(hideToast, hold ? 20000 : Math.min(6000, 2200 + text.length * 25));
+}
+function hideToast() {
+  clearTimeout(toastTimer);
+  $("toast").classList.remove("on");
+  toastText = "";
 }
 
 function start() {
+  for (const u of document.querySelectorAll(".dev-icon")) u.setAttribute("href", TV ? "#i-tv" : "#i-pc");
+  labelLibChips();
   applyI18n();
   secret = readKey();
-  if (!secret) { $("pairView").hidden = false; setConn("off", "notPaired"); return; }
+  $("waitTitle").textContent = T("waitTitle");
+  if (!secret) {
+    $("pairView").hidden = false;
+    document.body.classList.add("no-bar");
+    setConn("off", "notPaired");
+    return;
+  }
   drawWheel();
+  renderLib();
   showTab("home");
   render();
   requestAnimationFrame(frame);
