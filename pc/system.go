@@ -90,6 +90,31 @@ func setAutostart(on bool) error {
 	return k.SetStringValue(runName, `"`+exePath()+`"`)
 }
 
+// ---------------------------------------------------------------------------------------------
+// Instalador (pc/instalador): quem instalou por ele escolheu o "Iniciar com o Windows" lá
+// ---------------------------------------------------------------------------------------------
+const uninstallKey = `Software\Microsoft\Windows\CurrentVersion\Uninstall\{7ECCEC3A-CB2F-4C6F-AD48-9CC04FADEA26}_is1`
+
+func installed() bool {
+	_, err := os.Stat(filepath.Join(filepath.Dir(exePath()), "unins000.exe"))
+	return err == nil
+}
+
+// Depois de uma atualização automática, "Aplicativos instalados" do Windows mostra a versão nova
+func syncInstalledVersion() {
+	if version == "dev" || !installed() {
+		return
+	}
+	k, err := registry.OpenKey(registry.CURRENT_USER, uninstallKey, registry.QUERY_VALUE|registry.SET_VALUE)
+	if err != nil {
+		return
+	}
+	defer k.Close()
+	if v, _, _ := k.GetStringValue("DisplayVersion"); v != version {
+		k.SetStringValue("DisplayVersion", version)
+	}
+}
+
 // Botão do QR code dentro do Stremio (barra de cima): renova a cada 5 s com o QR atual. Se o
 // programa fechar, o botão some sozinho em até 20 s (ver page.js).
 func qrButtonLoop() {

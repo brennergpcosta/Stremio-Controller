@@ -4,19 +4,21 @@ Controle remoto do Stremio pelo celular, na rede de casa.
 
 O Stremio 5 aberto no PC (`stremio-shell-ng`, que usa WebView2) é comandado pela porta de controle do WebView2 (Chrome DevTools Protocol). Um programa no PC fica perto do relógio, acha o Stremio aberto e serve a página do controle para o celular no mesmo Wi-Fi. Nada passa por serviços de fora. No celular você navega à vontade sem mudar nada na tela do PC; só o "tocar" abre o player do próprio Stremio.
 
-- `pc/`: programa do Windows (Go, um `.exe` só, sem instalador). A página do celular fica dentro dele (`pc/web/`).
+- `pc/`: programa do Windows (Go, um `.exe` só, com instalador em `pc/instalador/`). A página do celular fica dentro dele (`pc/web/`).
 - `tv/`: app para Android TV / Google TV (Kotlin), para controlar o Stremio que está tocando na TV. Usa a mesma página do celular.
 - `docs/`: leitor de QR code no GitHub Pages (https://brennergpcosta.github.io/Stremio-Controller/): lê o QR pela câmera, guarda o PC e a TV neste celular e abre o que você escolher.
 
 ## Instalar
 
-1. Dois cliques em `pc/porta-ligar.reg` (liga a porta de controle do Stremio; `porta-desligar.reg` desfaz). Feche e abra o Stremio depois.
-2. Baixe o `StremioController.exe` da [última release](https://github.com/brennergpcosta/Stremio-Controller/releases/latest) e ponha numa pasta sua, por exemplo `%LOCALAPPDATA%\Stremio-Controller\`. Ele se atualiza sozinho nessa pasta.
-3. Abra o `.exe`. Na primeira vez ele liga o "Iniciar com o Windows" e mostra o QR code.
+1. Baixe o `StremioController-Setup.exe` da [última release](https://github.com/brennergpcosta/Stremio-Controller/releases/latest) e abra. Ele instala só para o seu usuário, sem pedir senha de administrador, em `%LOCALAPPDATA%\Programs\Stremio Controller`, com atalho no menu Iniciar e o desinstalador em "Aplicativos instalados".
+2. Deixe marcados **Iniciar com o Windows** e, se aparecer, **Ligar a porta de controle do Stremio**. A porta é o que deixa o programa comandar o Stremio: o Windows pede permissão uma vez para ligar. Feche e abra o Stremio depois. (Sem o instalador, `pc/porta-ligar.reg` faz o mesmo e `porta-desligar.reg` desfaz; os dois também ficam na pasta do programa.)
+3. No fim, o programa abre e mostra o QR code.
 4. O Windows pergunta se o programa pode usar a rede: marque só **Redes privadas** e clique em **Permitir**.
 5. Com o celular no mesmo Wi-Fi, leia o QR code com a câmera. A página abre já pareada. No Chrome do celular, "Adicionar à tela inicial" cria o atalho.
 
-O Windows pode avisar que o programa não é conhecido (SmartScreen), porque o `.exe` não tem assinatura digital: "Mais informações" → "Executar assim mesmo".
+O programa se atualiza sozinho na pasta dele. Para reinstalar ou consertar, é só abrir o instalador de novo: ele fecha o programa aberto e mantém o pareamento. Se você usava o `StremioController.exe` solto de uma versão antiga, o instalador troca o "Iniciar com o Windows" para a pasta nova e apaga o `.exe` antigo. Ao desinstalar, ele pergunta se apaga também o pareamento e as contas salvas.
+
+O Windows pode avisar que o instalador não é conhecido (SmartScreen), porque ele não tem assinatura digital: "Mais informações" → "Executar assim mesmo".
 
 Se o endereço do PC na rede mudar (o roteador às vezes troca), a página avisa: é só ler o QR code de novo. Para isso nunca acontecer, dá para fixar o IP do PC no roteador (reserva de DHCP).
 

@@ -171,10 +171,12 @@ func main() {
 	if _, err := os.Stat(filepath.Join(dataDir(), "iniciado")); err != nil {
 		first = true
 		os.WriteFile(filepath.Join(dataDir(), "iniciado"), []byte(version), 0o600)
-		if os.Getenv("STRC_DATA") == "" { // na pasta de teste não mexe no "Iniciar com o Windows"
+		// Na pasta de teste não mexe no "Iniciar com o Windows"; pelo instalador, vale o que foi escolhido nele
+		if os.Getenv("STRC_DATA") == "" && !installed() {
 			setAutostart(true)
 		}
 	}
+	syncInstalledVersion()
 	startServer()
 	go watchStremio()
 	go func() { // o IP do PC pode mudar: o menu acompanha

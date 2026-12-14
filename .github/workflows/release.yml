@@ -1,7 +1,8 @@
 name: Build do .exe
 
-# A cada tag vX.Y.Z: compila o programa do PC e anexa o StremioController.exe (e o .sha256) à
-# release dessa versão. A atualização automática do programa baixa daqui.
+# A cada tag vX.Y.Z: compila o programa do PC e anexa à release dessa versão o
+# StremioController-Setup.exe (instalador, pc/instalador) e o StremioController.exe (e o .sha256).
+# A atualização automática do programa baixa o StremioController.exe daqui.
 on:
   push:
     tags: ["v*"]
@@ -46,6 +47,41 @@ jobs:
           go build -trimpath -ldflags "-H=windowsgui -s -w -X main.version=${{ steps.ver.outputs.version }}" -o ../dist/StremioController.exe .
           cd ../dist && sha256sum StremioController.exe | cut -d' ' -f1 > StremioController.exe.sha256 && cat StremioController.exe.sha256
 
+      - name: Instalador
+        env:
+          MSYS_NO_PATHCONV: "1" # deixa os /parâmetros do Windows como estão
+        run: |
+          choco upgrade innosetup -y --no-progress >/dev/null # Inno Setup 6.3 ou mais novo
+          iscc="$(ls /c/Program\ Files*/Inno\ Setup*/ISCC.exe | sort -V | tail -1)"
+          echo "$iscc"
+          v="${{ steps.ver.outputs.version }}"
+          "$iscc" /Q "/DAppVersion=$v" "/DFileVersion=${v%%-*}" instalador/StremioController.iss
+          ls -la ../dist
+
+      - name: Testar o instalador
+        working-directory: .
+        env:
+          MSYS_NO_PATHCONV: "1"
+        run: |
+          app="$(cygpath -u "$LOCALAPPDATA")/Programs/Stremio Controller"
+          run='HKCU\Software\Microsoft\Windows\CurrentVersion\Run'
+          uninst='HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7ECCEC3A-CB2F-4C6F-AD48-9CC04FADEA26}_is1'
+          fail() { echo "FALHOU: $*"; exit 1; }
+          ./dist/StremioController-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS=autostart
+          [ -f "$app/StremioController.exe" ] || fail "sem o .exe"
+          [ -f "$app/unins000.exe" ] || fail "sem o desinstalador"
+          reg query "$run" /v StremioController | grep -qi "Stremio Controller" || fail "Iniciar com o Windows"
+          reg query "$uninst" /v DisplayVersion | grep -qF "${{ steps.ver.outputs.version }}" || fail "versão em Aplicativos instalados"
+          sleep 5
+          tasklist | grep -qi StremioController.exe || fail "o programa não abriu"
+          "$app/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+          for i in $(seq 1 30); do [ -d "$app" ] || break; sleep 1; done
+          [ ! -d "$app" ] || fail "a pasta ficou"
+          if reg query "$run" /v StremioController 2>/dev/null; then fail "o Iniciar com o Windows ficou"; fi
+          if reg query "$uninst" 2>/dev/null; then fail "ficou em Aplicativos instalados"; fi
+          if tasklist | grep -qi StremioController.exe; then fail "o programa continua aberto"; fi
+          echo "instalar e desinstalar: ok"
+
       - uses: actions/upload-artifact@v4
         with:
           name: StremioController
@@ -65,4 +101,4 @@ jobs:
             awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
             gh release create "$tag" --title "$v" --notes-file notes.md
           fi
-          gh release upload "$tag" dist/StremioController.exe dist/StremioController.exe.sha256 --clobber
+          gh release upload "$tag" dist/StremioController-Setup.exe dist/StremioController.exe dist/StremioController.exe.sha256 --clobber
