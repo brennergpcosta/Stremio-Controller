@@ -4,12 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Deixa abrir o Stremio com o nosso app em segundo plano -->
+    <!-- Deixa abrir o Stremio e acender a TV com o nosso app em segundo plano -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-
-    <!-- Acende a tela da TV quando o celular manda tocar -->
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
 
     <!-- Abre o instalador do Android com a versão nova: quem confirma é a pessoa, na TV -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -46,13 +42,11 @@
 
         <activity
             android:name=".WakeActivity"
-            android:exported="false"
             android:excludeFromRecents="true"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:taskAffinity=""
+            android:exported="false"
             android:launchMode="singleInstance"
-            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Nunca abre nada: ligar e desligar isto faz o Android religar os serviços do app (MenuService.rebind) -->
         <activity-alias

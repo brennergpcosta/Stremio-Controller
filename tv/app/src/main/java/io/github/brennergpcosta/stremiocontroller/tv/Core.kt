@@ -40,7 +40,7 @@ object Core {
     fun start(context: Context) {
         if (server != null) return
         app = context.applicationContext
-        screen = TvScreen(app)
+        screen = TvScreen(app, main)
         watcher = StremioWatcher(app, listener(app), main, ::beforePlay) { push() }
         remote = Remote(app, { server?.broadcast(it) }, { main.post { push() } }, ::wakeToOpen)
         server = LanServer(
@@ -139,23 +139,27 @@ object Core {
         push()
     }
 
+    private fun toastAll(key: String) = server?.broadcast(JSONObject().put("t", "toast").put("key", key))
+
     private fun beforePlay(pkg: String): Boolean {
-        val off = screen.off
-        screen.wake()
-        if (!off) {
+        if (!screen.off) {
             bringToFront(pkg)
             return false
+        }
+        if (!Settings.canDrawOverlays(app)) { // sem ela, o Android não deixa acender a TV daqui
+            toastAll("needOverlay")
+            return true
         }
         val job = Any()
         playJob = job
         push()
         thread(name = "wake", isDaemon = true) {
-            val on = screen.wakeAndWait()
+            val on = screen.wake()
             main.post {
                 if (playJob !== job) return@post
                 if (on) playAwake(job, pkg) else {
                     endPlay()
-                    server?.broadcast(JSONObject().put("t", "toast").put("key", "wakeFailed"))
+                    toastAll("wakeFailed")
                 }
             }
         }
@@ -185,12 +189,9 @@ object Core {
 
     /** Antes de abrir um vídeo, fora da thread principal. Devolve false se a TV não acendeu. */
     private fun wakeToOpen(): Boolean {
-        if (!screen.off) {
-            screen.wake()
-            return true
-        }
+        if (!screen.off) return true
         main.post { playJob = null; opening++; push() }
-        return screen.wakeAndWait().also { main.post { opening--; push() } }
+        return screen.wake().also { main.post { opening--; push() } }
     }
 
     /**

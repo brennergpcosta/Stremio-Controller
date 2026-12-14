@@ -1,44 +1,43 @@
 package io.github.brennergpcosta.stremiocontroller.tv
 
 import android.content.Context
+import android.content.Intent
 import android.hardware.display.DisplayManager
+import android.os.Handler
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.Display
 
 /**
- * A tela da TV. "Desligada" no controle remoto, a TV fica em espera: os apps continuam rodando, mas o Stremio
- * não toca nada com a tela apagada. Os tipos de wake lock que acendem a tela são antigos, mas são o único jeito
- * de um app em segundo plano fazer isso sem abrir uma tela própria.
+ * A tela da TV. "Desligada" no controle remoto, a TV fica em espera: os apps continuam rodando, mas o Stremio não
+ * toca nada com a tela apagada. Quem acende é uma tela vazia nossa (WakeActivity): o outro jeito, um wake lock que
+ * acende a tela, a TCL aceita e ignora.
  */
-@Suppress("DEPRECATION")
-class TvScreen(context: Context) {
-    private val power = context.getSystemService(PowerManager::class.java)
-    private val displays = context.getSystemService(DisplayManager::class.java)
-    private val lock = power.newWakeLock(
-        PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
-        "StremioControllerTV:play",
-    ).apply { setReferenceCounted(false) }
+class TvScreen(private val app: Context, private val main: Handler) {
+    private val power = app.getSystemService(PowerManager::class.java)
+    private val displays = app.getSystemService(DisplayManager::class.java)
 
     val off get() = !power.isInteractive
 
-    /** Acende a tela (ou tira a proteção de tela). Com ela já acesa, não faz nada. */
-    fun wake() = lock.acquire(HOLD)
-
-    /** Acende e espera a imagem aparecer. Fora da thread principal. Devolve false se a TV não acendeu. */
-    fun wakeAndWait(): Boolean {
-        wake()
+    /**
+     * Acende e espera a imagem aparecer. Fora da thread principal e com a permissão de sobrepor a outros apps.
+     * Devolve false se a TV não acendeu.
+     */
+    fun wake(): Boolean {
+        app.startActivity(
+            Intent(app, WakeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+        )
         val end = SystemClock.elapsedRealtime() + WAIT
         while (off || displays.getDisplay(Display.DEFAULT_DISPLAY)?.state != Display.STATE_ON) {
             if (SystemClock.elapsedRealtime() > end) return false
             Thread.sleep(100)
         }
         Thread.sleep(SETTLE)
+        main.post { WakeActivity.close() }
         return true
     }
 
     private companion object {
-        const val HOLD = 20_000L // até o vídeo tocar: daí em diante, quem segura a tela acesa é o Stremio
         const val WAIT = 8_000L
         const val SETTLE = 500L
     }
