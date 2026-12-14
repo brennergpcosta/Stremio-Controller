@@ -30,7 +30,8 @@
     .dev { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); animation: rise .5s var(--ease) both; }
     .dev:last-child { border-bottom: 1px solid var(--line); }
     .dv { flex: 1; min-width: 0; min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 12px; transition: transform .15s var(--ease); }
-    .dv b { display: block; font-family: "Bricolage", system-ui, sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+    .dv > span:first-child { min-width: 0; }
+    .dv b { overflow-wrap: anywhere; display: block; font-family: "Bricolage", system-ui, sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
     .dv small { display: block; margin-top: 6px; font-size: 13px; color: var(--text-2); }
     .dv .go { width: 44px; height: 44px; border-radius: 50%; background: var(--go); color: var(--ink); display: grid; place-items: center; flex: none; }
     .x { width: 44px; height: 44px; border-radius: 50%; background: var(--raise); display: grid; place-items: center; flex: none; font-size: 20px; }
@@ -70,7 +71,7 @@
     const L = pt ? {
       title: "Abrir o controle",
       text: "Leia o QR code do Stremio Controller, com o celular no mesmo Wi-Fi. No PC: ícone perto do relógio → Mostrar QR code. Na TV: abra o Stremio Controller TV.",
-      scan: "Ler QR code", open: "Abrir", stop: "Parar a câmera", forget: "Tirar da lista", forgetAsk: "Tirar {{name}} da lista deste celular?",
+      scan: "Ler QR code", open: "Abrir", stop: "Parar a câmera", rename: "Mudar o nome", renameAsk: "Nome deste aparelho (vazio volta para {{name}}):", forget: "Tirar da lista", forgetAsk: "Tirar {{name}} da lista deste celular?",
       help: "Dica: adicione esta página à tela inicial. Ela guarda o PC e a TV e abre o que você escolher. Se o endereço de um deles mudar, é só ler o QR de novo.",
       noDetector: "Este navegador não lê QR code pela página. Use o app da câmera do celular para ler o código.",
       noCamera: "Não deu para abrir a câmera. Permita o acesso à câmera e tente de novo.",
@@ -78,7 +79,7 @@
     } : {
       title: "Open the remote",
       text: "Scan the Stremio Controller QR code, with the phone on the same Wi-Fi. On the PC: icon next to the clock → Mostrar QR code. On the TV: open Stremio Controller TV.",
-      scan: "Scan QR code", open: "Open", stop: "Stop camera", forget: "Remove from the list", forgetAsk: "Remove {{name}} from this phone's list?",
+      scan: "Scan QR code", open: "Open", stop: "Stop camera", rename: "Change the name", renameAsk: "Name of this device (empty goes back to {{name}}):", forget: "Remove from the list", forgetAsk: "Remove {{name}} from this phone's list?",
       help: "Tip: add this page to the home screen. It keeps the PC and the TV and opens the one you pick. If the address of one changes, just scan its QR again.",
       noDetector: "This browser can't read QR codes from a page. Use the phone camera app to scan the code.",
       noCamera: "Could not open the camera. Allow camera access and try again.",
@@ -108,13 +109,17 @@
       for (const d of Array.isArray(list) ? list : []) {
         if (!d || !/^[\w-]{40,}$/.test(d.k) || !LAN_HOST.test(d.h)) continue;
         const same = devices.filter((o) => o.k === d.k || o.h === d.h);
-        if (same.some((o) => o.at >= (d.at || 0))) continue;
         const t = [d, ...same].map((o) => o.t).find((v) => v === "pc" || v === "tv") || "";
-        devices = [...devices.filter((o) => !same.includes(o)), { k: d.k, h: d.h, t, at: Number(d.at) || 0, ...(d.x && { x: 1 }) }];
+        // O nome tem data própria: usar um aparelho não desfaz o nome dado em outra página
+        const name = [d, ...same.filter((o) => o.k === d.k || o.t === t)].filter((o) => o.na > 0).sort((a, b) => b.na - a.na)[0];
+        const named = name && { n: String(name.n || "").slice(0, 24), na: Number(name.na) };
+        const newer = same.find((o) => o.at >= (d.at || 0));
+        if (newer) { Object.assign(newer, named); continue; }
+        devices = [...devices.filter((o) => !same.includes(o)), { k: d.k, h: d.h, t, at: Number(d.at) || 0, ...(d.x && { x: 1 }), ...named }];
       }
       try { localStorage.setItem(STORE, JSON.stringify(devices)); } catch (e) {}
     }
-    const pack = () => btoa(JSON.stringify(devices)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+    const pack = () => btoa(JSON.stringify(devices).replace(/[\u0080-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
     const unpack = (text) => { try { return JSON.parse(atob(text.replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return []; } };
     const openDevice = (d) => { location.href = `http://${d.h}/#k=${d.k}&d=${pack()}`; };
 
@@ -123,7 +128,8 @@
       // Com aparelhos na lista, ler outro QR vira a opção de baixo
       $("scan").className = list.length ? "btn ghost" : "btn glow";
       $("devices").replaceChildren(...list.map((d, i) => {
-        const name = { pc: "PC", tv: "TV" }[d.t] || "Stremio Controller";
+        const kind = { pc: "PC", tv: "TV" }[d.t] || "Stremio Controller";
+        const name = d.n || kind;
         const row = document.createElement("div");
         row.className = "dev";
         row.style.animationDelay = `${i * 70}ms`;
@@ -134,7 +140,7 @@
         const big = document.createElement("b");
         big.textContent = name;
         const host = document.createElement("small");
-        host.textContent = `${L.open} · ${d.h.replace(/:\d+$/, "")}`;
+        host.textContent = `${L.open}${d.n ? ` · ${kind}` : ""} · ${d.h.replace(/:\d+$/, "")}`;
         tx.append(big, host);
         const go = document.createElement("span");
         go.className = "go";
@@ -150,7 +156,17 @@
           add([{ ...d, at: Date.now(), x: 1 }]);
           render();
         });
-        row.append(b, x);
+        const pen = document.createElement("button");
+        pen.className = "x";
+        pen.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>';
+        pen.setAttribute("aria-label", `${L.rename}: ${name}`);
+        pen.addEventListener("click", () => {
+          const n = prompt(L.renameAsk.replace("{{name}}", kind), d.n || "");
+          if (n === null) return;
+          add([{ ...d, n: n.trim(), na: Date.now() }]);
+          render();
+        });
+        row.append(b, pen, x);
         return row;
       }));
     }

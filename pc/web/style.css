@@ -334,7 +334,7 @@ body.no-bar .page { min-height: calc(100dvh - 40px); }
 .now-s span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-r { display: flex; }
 .bar-b { width: 56px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--text-2); font-size: 11.5px; font-weight: 600; position: relative; text-align: center; transition: transform .15s var(--ease); }
-.bar-b > span:last-child { max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-b > span:last-of-type { max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .av-s { width: 24px; height: 24px; border-radius: 50%; background: var(--text); color: var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 800; overflow: hidden; position: relative; }
 .av-s img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .av-s.off { background: var(--raise); color: var(--text-2); }
@@ -460,15 +460,19 @@ html.ctl-open .toast.on { transform: none; }
 .dv { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 88px; width: 100%; border-top: 1px solid var(--line); position: relative; animation: rise .5s var(--ease) both; padding: 10px 0; }
 .dv:nth-child(2) { animation-delay: .07s; }
 .dv:nth-child(3) { animation-delay: .14s; }
-.dv .tx { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dv .tx { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
 .dn { font-family: var(--display); font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--muted); transition: color .25s; }
 .dv.here .dn { color: var(--text); }
+span.dn { overflow-wrap: anywhere; }
+input.dn { width: 100%; padding: 4px 0; border: 0; border-bottom: 2px solid var(--go-2); border-radius: 0; outline: 0; background: none; caret-color: var(--go-2); }
+input.dn::placeholder { color: var(--muted); opacity: .6; }
 .ds { font-size: 13.5px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
 .ds .dots i { width: 4px; height: 4px; }
 .use { height: 28px; padding: 0 12px; border-radius: 14px; background: var(--go); color: var(--ink); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; flex: none; animation: pop .35s var(--ease) both; }
 .dv.busy .use { display: none; }
 .x-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--raise); display: grid; place-items: center; flex: none; animation: pop .25s var(--ease) both; }
 .t-add { min-height: 56px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 600; }
+.t-close { width: 100%; border-bottom: 0; color: var(--text); }
 .accs { display: flex; flex-wrap: wrap; gap: 18px 22px; }
 .ac { width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--text); text-align: center; position: relative; animation: rise .5s var(--ease) both; }
 .ac .av { width: 64px; height: 64px; font-size: 28px; transition: box-shadow .3s, transform .15s var(--ease); }

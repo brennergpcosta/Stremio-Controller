@@ -115,6 +115,10 @@ const OWN = {
     whereWatch: "Onde assistir", edit: "Editar", editDone: "Pronto",
     devHereOpen: "Conectado, com o Stremio aberto", devHereClosed: "Conectado, com o Stremio fechado", devHereOpen_tv: "Conectada",
     devHereWait: "Conectando", devOn: "Ligado. Tocar para usar", devOff: "Sem resposta", devChecking: "Procurando",
+    devName: "Nome de {{name}}", devClose: "Fechar o Stremio no PC", devClose_tv: "Fechar o Stremio na TV",
+    devCloseAsk: "Fechar o Stremio no PC? Se tiver um vídeo tocando, ele para.", devCloseAsk_tv: "Fechar o Stremio na TV? Se tiver um vídeo tocando, ele para.",
+    devClosing: "Fechando o Stremio…", devClosed: "Stremio fechado no PC", devClosed_tv: "Stremio fechado na TV",
+    devCloseFailed: "Não consegui fechar o Stremio no PC", devCloseFailed_tv: "O vídeo parou, mas a TV não deixou fechar o Stremio por completo",
     devUsing: "Usando", devSwitching: "Trocando de tela…", devAdd: "Adicionar outra tela pelo QR code",
     accTitle: "Contas do Stremio no PC", accTitle_tv: "Contas do Stremio na TV", accTap: "Tocar para trocar",
     accAddShort: "Adicionar", accAddSub: "Abre no PC", accAddSub_tv: "Pelo celular", accReloginShort: "Entrar de novo",
@@ -212,6 +216,10 @@ const OWN = {
     whereWatch: "Where to watch", edit: "Edit", editDone: "Done",
     devHereOpen: "Connected, Stremio is open", devHereClosed: "Connected, Stremio is closed", devHereOpen_tv: "Connected",
     devHereWait: "Connecting", devOn: "On. Tap to use", devOff: "No answer", devChecking: "Looking",
+    devName: "Name of {{name}}", devClose: "Close Stremio on the PC", devClose_tv: "Close Stremio on the TV",
+    devCloseAsk: "Close Stremio on the PC? If a video is playing, it stops.", devCloseAsk_tv: "Close Stremio on the TV? If a video is playing, it stops.",
+    devClosing: "Closing Stremio…", devClosed: "Stremio closed on the PC", devClosed_tv: "Stremio closed on the TV",
+    devCloseFailed: "Could not close Stremio on the PC", devCloseFailed_tv: "The video stopped, but the TV did not let Stremio close completely",
     devUsing: "In use", devSwitching: "Switching screen…", devAdd: "Add another screen with the QR code",
     accTitle: "Stremio accounts on the PC", accTitle_tv: "Stremio accounts on the TV", accTap: "Tap to switch",
     accAddShort: "Add", accAddSub: "Opens on the PC", accAddSub_tv: "From the phone", accReloginShort: "Log in again",
@@ -291,7 +299,8 @@ function readKey() {
 // Aparelhos (PC e TV): cada um serve a página no próprio endereço, e o navegador guarda os dados de
 // cada endereço separados. Então a lista viaja junto: ao trocar de aparelho, vai depois do "#" (que o
 // navegador não manda pela rede) e o outro junta com a dele. O leitor de QR (docs/) faz o mesmo.
-// Cada item: k = chave, h = endereço, t = "pc" ou "tv", at = última vez usado, x = tirado da lista.
+// Cada item: k = chave, h = endereço, t = "pc" ou "tv", at = última vez usado, x = tirado da lista,
+// n = nome dado pela pessoa ("" = o de fábrica) e na = quando foi dado.
 // ---------------------------------------------------------------------------------------------
 const DEV_STORE = "strc-devices";
 const HOME = "https://brennergpcosta.github.io/Stremio-Controller/";
@@ -304,17 +313,23 @@ function addDevices(list) {
   for (const d of Array.isArray(list) ? list : []) {
     if (!d || !/^[\w-]{40,}$/.test(d.k) || !LAN_HOST.test(d.h)) continue;
     const same = devices.filter((o) => o.k === d.k || o.h === d.h);
-    if (same.some((o) => o.at >= (d.at || 0))) continue;
     const t = [d, ...same].map((o) => o.t).find((v) => v === "pc" || v === "tv") || "";
-    devices = [...devices.filter((o) => !same.includes(o)), { k: d.k, h: d.h, t, at: Number(d.at) || 0, ...(d.x && { x: 1 }) }];
+    // O nome tem data própria: usar um aparelho não desfaz o nome dado em outra página
+    const name = [d, ...same.filter((o) => o.k === d.k || o.t === t)].filter((o) => o.na > 0).sort((a, b) => b.na - a.na)[0];
+    const named = name && { n: String(name.n || "").slice(0, 24), na: Number(name.na) };
+    const newer = same.find((o) => o.at >= (d.at || 0));
+    if (newer) { Object.assign(newer, named); continue; }
+    devices = [...devices.filter((o) => !same.includes(o)), { k: d.k, h: d.h, t, at: Number(d.at) || 0, ...(d.x && { x: 1 }), ...named }];
   }
   try { localStorage.setItem(DEV_STORE, JSON.stringify(devices)); } catch (err) {}
 }
-const packDevices = () => btoa(JSON.stringify(devices)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+// O btoa só aceita letras simples: as outras (nomes com emoji) vão como \uXXXX
+const packDevices = () => btoa(JSON.stringify(devices).replace(/[\u0080-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 function unpackDevices(text) {
   try { return JSON.parse(atob(text.replace(/-/g, "+").replace(/_/g, "/"))); } catch (err) { return []; }
 }
-const deviceLabel = (d) => ({ pc: "PC", tv: "TV" })[d.t] || d.h;
+const deviceKind = (d) => ({ pc: "PC", tv: "TV" })[d.t] || d.h;
+const deviceLabel = (d) => d.n || deviceKind(d);
 
 // ---------------------------------------------------------------------------------------------
 // SHA-256 e HMAC em JS puro (em http na rede de casa o navegador não libera o crypto.subtle)
@@ -661,6 +676,10 @@ function onMessage(m) {
     }
     case "i18n": onI18n(m.data); return;
     case "updated": setUpdated(true); render(); return;
+    case "closed":
+      toast(T(m.ok ? "devClosed" : "devCloseFailed"));
+      if (m.ok && isOpen("telas")) closeLayer();
+      return;
   }
 }
 
@@ -697,6 +716,7 @@ function render() {
   $("deniedView").hidden = !denied;
   $("lostView").hidden = !lost;
   $("closedView").hidden = !on || !!s || denied;
+  $("devClose").hidden = !on || !s;
   $("waitView").hidden = denied || lost || on || (everOn && !!s);
   $("mainView").hidden = !showMain;
   $("tabs").hidden = !showMain;
@@ -725,9 +745,11 @@ function renderBar() {
     : p && on ? (pt.sub || (p.paused ? T("paused") : T("playingOnPc")))
     : !on ? T(connKey)
     : s ? T("pcConnected") : T("stremioClosed");
-  $("devLabel").textContent = TV ? "TV" : "PC";
+  const here = devices.find((d) => d.h === location.host);
+  const name = here ? deviceLabel(here) : TV ? "TV" : "PC";
+  $("devLabel").textContent = name;
   for (const led of [$("devLed"), $("ctlLed")]) led.dataset.state = on ? "on" : "wait";
-  $("devBtn").setAttribute("aria-label", `${T("whereWatch")}: ${TV ? "TV" : "PC"}`);
+  $("devBtn").setAttribute("aria-label", `${T("whereWatch")}: ${name}`);
   const av = $("accAv");
   const email = s?.email || "";
   const logged = !!s && (!TV || !!s.login);
@@ -2069,17 +2091,16 @@ const answers = (d) => fetch(`http://${d.h}/manifest.webmanifest`, { mode: "no-c
 function renderDevices() {
   $("devEdit").textContent = T(devEditing ? "editDone" : "edit");
   const list = devices.filter((d) => !d.x);
-  $("devEdit").hidden = !list.some((d) => d.h !== location.host);
   if (!list.some((d) => d.h === location.host)) list.push({ h: location.host, t: TV ? "tv" : "pc", k: secret });
   const dupe = (d) => list.filter((o) => deviceLabel(o) === deviceLabel(d)).length > 1;
   const rows = list.sort((a, b) => (b.h === location.host) - (a.h === location.host) || deviceLabel(a).localeCompare(deviceLabel(b))).map((d, i) => {
     const here = d.h === location.host;
-    const b = el("button", "dv" + (here ? " here" : ""));
+    const b = el(devEditing ? "div" : "button", "dv" + (here ? " here" : "")); // editando, o nome vira um campo
     b.style.animationDelay = `${i * 70}ms`;
     const tx = el("span", "tx");
-    tx.append(el("span", "dn", deviceLabel(d)));
+    tx.append(devEditing ? nameField(d) : el("span", "dn", deviceLabel(d)));
     const ds = el("span", "ds");
-    const host = dupe(d) ? ` (${d.h.replace(/:\d+$/, "")})` : "";
+    const host = (d.n ? ` · ${deviceKind(d)}` : "") + (dupe(d) ? ` (${d.h.replace(/:\d+$/, "")})` : "");
     const dots = () => { const s = el("span", "dots"); s.append(el("i"), el("i"), el("i")); return s; };
     if (here) {
       const on = connected();
@@ -2103,7 +2124,7 @@ function renderDevices() {
       b.append(x);
     }
     if (!here) answers(d).then((on) => { if (b.isConnected) ds.replaceChildren(T(on ? "devOn" : "devOff") + host); });
-    b.addEventListener("click", () => {
+    if (!devEditing) b.addEventListener("click", () => {
       if (here) { closeLayer(); return; }
       ds.replaceChildren(T("devSwitching"));
       toast(T("devSwitching"), { spin: true });
@@ -2114,6 +2135,28 @@ function renderDevices() {
   $("devBody").replaceChildren(...rows);
 }
 $("devEdit").addEventListener("click", () => { devEditing = !devEditing; renderDevices(); });
+
+// Guarda a cada letra; vazio volta para "PC" ou "TV"
+function nameField(d) {
+  const f = el("input", "dn");
+  f.value = d.n || "";
+  f.placeholder = deviceKind(d);
+  f.maxLength = 24;
+  f.enterKeyHint = "done";
+  f.autocomplete = "off";
+  f.setAttribute("aria-label", T("devName", { name: deviceKind(d) }));
+  f.addEventListener("input", () => {
+    d.n = f.value.trim();
+    addDevices([{ ...d, at: d.at || Date.now(), na: Date.now() }]);
+  });
+  f.addEventListener("keydown", (e) => { if (e.key === "Enter") $("devEdit").click(); });
+  return f;
+}
+
+// Fecha o Stremio do aparelho em uso (a resposta é a mensagem "closed")
+$("devClose").addEventListener("click", () => {
+  if (confirm(T("devCloseAsk")) && send({ c: "close" })) toast(T("devClosing"), { spin: true, hold: true });
+});
 
 // Confere antes de sair desta página: com o outro desligado, o navegador só mostraria um erro
 async function openDevice(d) {

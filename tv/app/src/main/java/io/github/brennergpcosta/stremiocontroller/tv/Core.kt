@@ -1,11 +1,13 @@
 package io.github.brennergpcosta.stremiocontroller.tv
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -19,6 +21,7 @@ import kotlin.concurrent.thread
 @SuppressLint("StaticFieldLeak") // só o contexto do aplicativo
 object Core {
     const val PORT = 47800
+    private val STREMIO = listOf("com.stremio.one", "com.stremio.onf")
     private val main = Handler(Looper.getMainLooper())
     private lateinit var app: Context
     private lateinit var watcher: StremioWatcher
@@ -95,6 +98,7 @@ object Core {
             "hello" -> tick()
             "popts" -> sendOptions(peer)
             "update" -> update(peer)
+            "close" -> closeStremio(peer)
             "menu", "menuPick" -> {
                 watcher.refresh()
                 watcher.player() // atualiza qual é o vídeo
@@ -197,6 +201,43 @@ object Core {
         } catch (e: ActivityNotFoundException) {
             // o play segue mesmo assim
         }
+    }
+
+    // ---- Fechar o Stremio ----
+
+    /**
+     * O Android só deixa um app encerrar outro que está fora da tela: pausa, vai para a tela inicial da TV, dá um
+     * tempo para o Stremio guardar onde o vídeo parou e encerra. O servidor dele, que fica em outro processo e em
+     * primeiro plano, o Android não deixa encerrar daqui. Do Android 14 em diante não deixa encerrar nada.
+     */
+    private fun closeStremio(peer: LanServer.Peer) {
+        if (!Settings.canDrawOverlays(app)) { // sem ela, o Android não deixa ir para a tela inicial daqui
+            peer.send(JSONObject().put("t", "toast").put("key", "needOverlay"))
+            return
+        }
+        if (playJob != null) endPlay()
+        watcher.stop()
+        val packages = setOfNotNull(watcher.pkg) + STREMIO
+        try {
+            app.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: ActivityNotFoundException) {
+            // sem tela inicial: o que já estiver fora da tela fecha mesmo assim
+        }
+        val manager = app.getSystemService(ActivityManager::class.java)
+        var tries = 0
+        main.postDelayed(object : Runnable {
+            override fun run() {
+                watcher.refresh()
+                if (tries > 0 && !watcher.active || tries == 5) {
+                    peer.send(JSONObject().put("t", "closed").put("ok", !watcher.active && Build.VERSION.SDK_INT < 34))
+                    push()
+                    return
+                }
+                tries++
+                for (p in packages) manager.killBackgroundProcesses(p)
+                main.postDelayed(this, 1000)
+            }
+        }, 2000)
     }
 
     /** Pedido pelo celular: abre o instalador na TV, onde a pessoa confirma. */

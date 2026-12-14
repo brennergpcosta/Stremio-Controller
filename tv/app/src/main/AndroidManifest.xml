@@ -7,6 +7,9 @@
     <!-- Deixa abrir o Stremio e acender a TV com o nosso app em segundo plano -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Fechar o Stremio pelo celular -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+
     <!-- Abre o instalador do Android com a versão nova: quem confirma é a pessoa, na TV -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 

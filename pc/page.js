@@ -312,6 +312,17 @@
     };
   };
 
+  // Fecha o Stremio de verdade (o X da janela pode só escondê-lo), com a mensagem que ele mesmo usa.
+  // Sai do player antes, para ele guardar onde o vídeo parou.
+  S.quit = async () => {
+    if (location.hash.startsWith("#/player")) {
+      location.hash = "#/";
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    setTimeout(() => window.chrome.webview.postMessage(JSON.stringify({ id: 0, type: 6, args: ["quit"] })), 50);
+    return true;
+  };
+
   // Barra de controle do player (React): as mesmas funções que os botões dela chamam. Sem eventos de
   // mouse: um clique simulado deixava o "mouse" do Stremio parado em cima dos controles, e aí o
   // cursor e os controles não sumiam mais.

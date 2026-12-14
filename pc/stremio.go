@@ -9,7 +9,11 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 //go:embed page.js
@@ -163,6 +167,54 @@ func openProfile(p string) (key, name string) {
 	}
 	go cmd.Wait()
 	return "opening", label(p)
+}
+
+// O nome do .exe de cada perfil: é por ele que a porta de controle é ligada (pc/porta-ligar.reg)
+var profileNames = map[string]string{"A": "stremio-shell-ng.exe", "B": "stremio-shell-ng-2.exe"}
+
+// Fecha o Stremio aberto (pedido do celular). Pede a ele mesmo, que guarda onde o vídeo parou; se não
+// fechar em alguns segundos, encerra o processo. Devolve false se ele continuou aberto.
+func closeStremio() bool {
+	s := current()
+	if s == nil {
+		return true
+	}
+	name := profileNames[s.profile]
+	if err := callStremio(5*time.Second, "quit", nil); err != nil {
+		logf("fechar o Stremio: %v", err)
+	}
+	if waitExit(name, 5*time.Second) {
+		return true
+	}
+	logf("o Stremio não fechou sozinho: encerrando")
+	cmd := exec.Command("taskkill", "/F", "/T", "/IM", name)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	cmd.Run()
+	return waitExit(name, 3*time.Second)
+}
+
+func waitExit(name string, timeout time.Duration) bool {
+	for end := time.Now().Add(timeout); time.Now().Before(end); time.Sleep(200 * time.Millisecond) {
+		if !running(name) {
+			return true
+		}
+	}
+	return false
+}
+
+func running(name string) bool {
+	h, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return true
+	}
+	defer windows.CloseHandle(h)
+	e := windows.ProcessEntry32{Size: uint32(unsafe.Sizeof(windows.ProcessEntry32{}))}
+	for err = windows.Process32First(h, &e); err == nil; err = windows.Process32Next(h, &e) {
+		if strings.EqualFold(windows.UTF16ToString(e.ExeFile[:]), name) {
+			return true
+		}
+	}
+	return false
 }
 
 func dirOf(p string) string {

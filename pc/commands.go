@@ -265,6 +265,9 @@ func handle(p *peer, c map[string]any) {
 		}
 		time.Sleep(1500 * time.Millisecond)
 		pushState()
+	case "close":
+		sendAll(map[string]any{"t": "closed", "ok": closeStremio()})
+		pushState()
 	case "toggle":
 		playerCtl(p, "toggle", 0)
 	case "skip":
