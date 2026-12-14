@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
+import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Build
@@ -42,6 +43,10 @@ class StremioWatcher(
 
     val playing get() = controller?.playbackState?.state == PlaybackState.STATE_PLAYING
     val active get() = controller != null
+    val pkg get() = controller?.packageName
+
+    /** Muda quando começa outro vídeo. */
+    val media get() = mediaKey
 
     /** Procura a sessão do Stremio: a que está tocando, senão a primeira. */
     fun refresh() {
@@ -115,6 +120,7 @@ class StremioWatcher(
 
     /** Comando do celular. Devolve false se não há nada tocando. */
     fun command(c: JSONObject): Boolean {
+        stopReload() // quem manda agora é a pessoa
         refresh()
         val m = controller ?: return false
         val t = m.transportControls
@@ -154,6 +160,60 @@ class StremioWatcher(
         val target = if (end > 0) to.coerceIn(0, end) else to.coerceAtLeast(0)
         tracker.seek(target, SystemClock.elapsedRealtime())
         m.transportControls.seekTo(target)
+    }
+
+    /** Como o vídeo está agora, e a volta a isso depois que o player do Stremio troca. */
+    val now get() = Menus.Before(controller?.let { position(it) / 1000.0 } ?: 0.0, speed, playing)
+
+    private var reload: Runnable? = null
+    val reloading get() = reload != null
+
+    /**
+     * Trocar o player recarrega o vídeo, às vezes do começo e em 1x: devolve ao ponto, à velocidade e à pausa de
+     * antes. O player perde os pedidos que chegam antes de ele carregar, por isso confere e repete. MPV e VLC só
+     * contam a posição nova ao pausar ou voltar a tocar, por isso o pulo é feito com o vídeo pausado.
+     */
+    fun afterReload(b: Menus.Before) {
+        stopReload()
+        val old = controller?.sessionToken
+        var tries = 0
+        val step = object : Runnable {
+            override fun run() {
+                if (++tries > 20) return stopReload()
+                main.postDelayed(this, 1800)
+                refresh()
+                val m = controller ?: return
+                val s = m.playbackState ?: return
+                val on = s.state == PlaybackState.STATE_PLAYING
+                if (!on && s.state != PlaybackState.STATE_PAUSED || duration(m) <= 0) return
+                val passed = if (on) (SystemClock.elapsedRealtime() - s.lastPositionUpdateTime) * s.playbackSpeed else 0f
+                when {
+                    b.time - (s.position + passed) / 1000 > 8 -> if (tries % 2 == 0) { // com folga: pausar atrasa o carregamento
+                        m.transportControls.pause()
+                        seek(m, (b.time * 1000).toLong())
+                        main.postDelayed({ m.transportControls.play() }, 300)
+                    }
+                    m.sessionToken == old && tries < 3 -> Unit // pode ser ainda o vídeo de antes da troca
+                    b.speed != 1f && s.playbackSpeed > 0 && s.playbackSpeed != b.speed && Build.VERSION.SDK_INT >= 29 ->
+                        m.transportControls.setPlaybackSpeed(b.speed)
+                    else -> { setPlaying(b.playing); stopReload(); onChange() }
+                }
+            }
+        }
+        reload = step
+        main.postDelayed(step, 1500)
+    }
+
+    private fun stopReload() {
+        reload?.let(main::removeCallbacks)
+        reload = null
+    }
+
+    fun setPlaying(on: Boolean) {
+        refresh()
+        val m = controller ?: return
+        if (playing != on) if (on) m.transportControls.play() else m.transportControls.pause()
+        onChange()
     }
 
     private fun number(c: JSONObject, key: String) = c.optDouble(key, 0.0).takeIf { it.isFinite() } ?: 0.0

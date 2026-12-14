@@ -22,7 +22,7 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
-/** Única tela: o QR code para parear, as duas permissões e o que o Stremio está fazendo. */
+/** Única tela: o QR code para parear, as permissões e o que o Stremio está fazendo. */
 class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private var shownLink: String? = null
@@ -44,6 +44,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.overlayButton).setOnClickListener {
             open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         }
+        findViewById<Button>(R.id.accessButton).setOnClickListener {
+            open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
         findViewById<Button>(R.id.updateButton).setOnClickListener {
             if (!Updater.install(this)) Toast.makeText(this, R.string.update_failed, Toast.LENGTH_LONG).show()
@@ -63,6 +66,7 @@ class MainActivity : Activity() {
         visible = true
         Updater.check(every = 10 * 60_000L)
         Core.rebind(this)
+        handler.postDelayed({ MenuService.rebind(this) }, 1500) // se o Android não o ligar sozinho antes
         handler.post(update)
     }
 
@@ -100,6 +104,7 @@ class MainActivity : Activity() {
         val notif = Core.listenerEnabled(this)
         permission(R.id.notifState, R.id.notifButton, notif)
         permission(R.id.overlayState, R.id.overlayButton, Settings.canDrawOverlays(this))
+        permission(R.id.accessState, R.id.accessButton, MenuService.enabled(this))
 
         // Permissão ligada, mas o Android não conectou: o normal é levar um instante. Se passar disso, avisa o
         // que fazer, porque sem a conexão a TV fecha o app logo depois de ele sair da tela.

@@ -305,4 +305,7 @@ button.profile::after { content: " ▾"; font-size: 10px; color: var(--text-3); 
 
 /* Servida pelo app da TV: só o que a TV aceita */
 .tv .pc-only { display: none !important; }
+html:not(.tv) .tv-only { display: none !important; }
+.popt-btns.tv-only .popt:last-child { grid-column: span 2; }
+.menu-busy { opacity: 0.5; pointer-events: none; }
 .tv .vol-num { width: 62px; white-space: nowrap; }

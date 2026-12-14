@@ -78,6 +78,13 @@ const OWN = {
     loginCode: "Código: {{code}}", loginExpired: "O código venceu. Tente de novo.", loginFailed: "Não deu para entrar: {{error}}",
     updateText: "A versão {{ver}} do app da TV está pronta. A TV vai pedir a sua confirmação; no fim, escolha \"Abrir\".",
     updateBtn: "Atualizar", updateOnTv: "Confirme na TV e, no fim, escolha \"Abrir\"", updateFailed: "Não consegui abrir o instalador na TV",
+    menuPlayer: "Player", menuOpening: "Lendo o menu do Stremio na TV…", menuAgain: "Tentar de novo",
+    menuNote: "O menu do Stremio aparece na TV por um instante a cada troca, com o vídeo pausado. O Stremio não diz qual opção está em uso: a marca mostra a última escolha feita pelo celular.",
+    menuNotFound: "Não achei esse menu na tela da TV. Deixe o vídeo aberto no Stremio e tente de novo.",
+    menuChanged: "As opções mudaram na TV. Tente de novo.", menuBusy: "A TV ainda está no pedido anterior. Espere um instante.",
+    menuNone: "Este vídeo não tem essa opção na TV.",
+    menuOldTv: "Esta TV não deixa o app abrir esse menu: precisa do Android 12 ou mais novo.",
+    needAccess: "Na TV, abra o Stremio Controller TV e ligue \"Acessibilidade\"",
     needOverlay: "Na TV, abra o Stremio Controller TV e ligue \"Sobrepor a outros apps\"",
     openedDetail: "O Stremio não toca essa fonte direto: abri a página do título na TV", noStremio: "Não achei o Stremio na TV",
     accCurrent_tv: "Em uso", accRelogin_tv: "Entre de novo", accSwitching_tv: "Trocando de conta…",
@@ -137,6 +144,13 @@ const OWN = {
     loginCode: "Code: {{code}}", loginExpired: "The code expired. Try again.", loginFailed: "Could not log in: {{error}}",
     updateText: "Version {{ver}} of the TV app is ready. The TV will ask you to confirm; at the end, choose \"Open\".",
     updateBtn: "Update", updateOnTv: "Confirm on the TV and choose \"Open\" at the end", updateFailed: "Could not open the installer on the TV",
+    menuPlayer: "Player", menuOpening: "Reading the Stremio menu on the TV…", menuAgain: "Try again",
+    menuNote: "The Stremio menu shows up on the TV for a moment on each change, with the video paused. Stremio doesn't say which option is in use: the mark shows the last choice made on the phone.",
+    menuNotFound: "Could not find that menu on the TV screen. Leave the video open in Stremio and try again.",
+    menuChanged: "The options changed on the TV. Try again.", menuBusy: "The TV is still on the previous request. Wait a moment.",
+    menuNone: "This video does not have that option on the TV.",
+    menuOldTv: "This TV does not let the app open that menu: it needs Android 12 or newer.",
+    needAccess: "On the TV, open Stremio Controller TV and turn on \"Accessibility\"",
     needOverlay: "On the TV, open Stremio Controller TV and turn on \"Display over other apps\"",
     openedDetail: "Stremio can't play this source directly: I opened the title page on the TV", noStremio: "Could not find Stremio on the TV",
     accCurrent_tv: "In use", accRelogin_tv: "Log in again", accSwitching_tv: "Switching account…",
@@ -459,6 +473,7 @@ function onMessage(m) {
     case "list": onList(m); return;
     case "board": onBoard(m); return;
     case "popts": onPopts(m.data); return;
+    case "menu": onMenu(m); return;
     case "hdr": onHdr(m.data); return;
     case "xplayer": onXplayer(m.data); return;
     case "accounts": renderAccountsSheet(m.list); return;
@@ -1379,6 +1394,7 @@ function renderOptSheet() {
   const o = popts;
   const kind = $("optSheet").dataset.kind;
   if (kind === "xplayer") { renderXplayerSheet(); return; }
+  if (kind === "menu") return; // TV: só muda quando ela responde
   if (!o) { $("optSheet").close(); return; }
   const body = [];
   if (kind === "audio") {
@@ -1424,6 +1440,67 @@ setInterval(() => {
   send({ c: "hdr" });
   send({ c: "xplayer" });
 }, 4000);
+
+// ---------------------------------------------------------------------------------------------
+// TV: áudio, legenda e player pelos menus do próprio Stremio. A TV abre o menu, lê ou aperta a opção e
+// fecha, então só mexe nele quando a pessoa pede. O Stremio não diz qual opção está em uso.
+// ---------------------------------------------------------------------------------------------
+let menuWhat = "";
+const menuTitle = (what) => cap(T({ subs: "SUBTITLES", audio: "AUDIO", player: "menuPlayer" }[what]));
+
+function askMenu(msg) {
+  if (!send({ what: menuWhat, ...msg })) return;
+  $("optBody").classList.add("menu-busy");
+}
+for (const b of document.querySelectorAll("[data-menu]")) b.addEventListener("click", () => {
+  menuWhat = b.dataset.menu;
+  $("optSheet").dataset.kind = "menu";
+  $("optTitle").textContent = menuTitle(menuWhat);
+  const wait = document.createElement("p");
+  wait.className = "acc-hint";
+  wait.textContent = T("menuOpening");
+  $("optBody").replaceChildren(spinner(), wait);
+  if (!$("optSheet").open) $("optSheet").showModal();
+  askMenu({ c: "menu" });
+});
+
+function onMenu(m) {
+  const value = document.querySelector(`[data-menu="${CSS.escape(String(m.what))}"] .popt-v`);
+  const cols = Array.isArray(m.cols) ? m.cols : [];
+  if (value && !m.error) value.textContent = cols.map((c) => c.find((o) => o.on)?.name).filter(Boolean).join(" · ");
+  if (!$("optSheet").open || $("optSheet").dataset.kind !== "menu" || m.what !== menuWhat) return;
+  $("optBody").classList.remove("menu-busy");
+  const hint = (text) => { const p = document.createElement("p"); p.className = "acc-hint"; p.textContent = text; return p; };
+  if (m.error) {
+    const again = document.createElement("button");
+    again.className = "btn";
+    again.textContent = T("menuAgain");
+    again.addEventListener("click", () => askMenu({ c: "menu", fresh: true }));
+    $("optBody").replaceChildren(hint(T(m.error)), again);
+    return;
+  }
+  const tap = (col, i, o) => () => askMenu({ c: "menuPick", col, i, key: [o.name, ...(o.parts || [])].join("|") });
+  const body = [];
+  const last = cols.length - 1;
+  cols.forEach((list, col) => {
+    if (col < last) { // idiomas, como no menu do Stremio
+      const chips = document.createElement("div");
+      chips.className = "seasons";
+      list.forEach((o, i) => {
+        const b = document.createElement("button");
+        b.textContent = o.name;
+        b.classList.toggle("on", !!o.on);
+        b.addEventListener("click", tap(col, i, o));
+        chips.append(b);
+      });
+      body.push(chips);
+    } else list.forEach((o, i) => body.push(optRow(o.name, (o.parts || []).join(" · "), !!o.on, tap(col, i, o))));
+  });
+  body.push(hint(T("menuNote")));
+  const scroll = $("optBody").scrollTop;
+  $("optBody").replaceChildren(...body);
+  $("optBody").scrollTop = scroll;
+}
 
 // HDR do Windows (no monitor onde está o Stremio): liga e desliga, com o estado ao vivo
 let hdr = null;

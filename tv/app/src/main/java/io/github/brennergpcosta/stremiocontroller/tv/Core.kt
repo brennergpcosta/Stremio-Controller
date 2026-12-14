@@ -22,6 +22,12 @@ object Core {
     private lateinit var app: Context
     private lateinit var watcher: StremioWatcher
     private lateinit var remote: Remote
+    private val menus = Menus(
+        rebind = { MenuService.rebind(app) },
+        bringToFront = { main.post { bringToFront(it) } },
+        setPlaying = { main.post { watcher.setPlaying(it) } },
+        onReload = { main.post { watcher.afterReload(it) } },
+    )
     private var server: LanServer? = null
 
     val serverError get() = server?.error
@@ -85,6 +91,11 @@ object Core {
             "hello" -> tick()
             "popts" -> sendOptions(peer)
             "update" -> update(peer)
+            "menu", "menuPick" -> {
+                watcher.refresh()
+                watcher.player() // atualiza qual é o vídeo
+                menus.command(c, watcher.pkg, watcher.media, watcher.reloading, watcher.now) { peer.send(it) }
+            }
             "toggle", "skip", "seek", "volume", "pset" -> {
                 if (!watcher.command(c)) {
                     peer.send(JSONObject().put("t", "toast").put("key", "nothingPlaying"))
@@ -103,7 +114,7 @@ object Core {
      * SINGLE_TOP, o Android só traz de volta a tela que já estava aberta, com o player como ficou.
      */
     private fun bringToFront(pkg: String) {
-        if (!Settings.canDrawOverlays(app)) return
+        if (!Settings.canDrawOverlays(app) || MenuService.instance?.isFront(pkg) == true) return
         val pm = app.packageManager
         val intent = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg) ?: return
         try {
