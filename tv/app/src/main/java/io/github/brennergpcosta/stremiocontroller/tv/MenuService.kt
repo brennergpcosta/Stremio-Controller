@@ -3,9 +3,11 @@ package io.github.brennergpcosta.stremiocontroller.tv
 import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -15,6 +17,9 @@ import android.view.accessibility.AccessibilityNodeInfo
  * oferece de outro jeito. Só olha a tela quando o celular pede um menu, e só se a tela for a do Stremio.
  */
 class MenuService : AccessibilityService() {
+    /** STUCK: ligada nas configurações, mas o Android não a conecta nem quando o app pede. */
+    enum class State { OFF, STARTING, ON, STUCK }
+
     /** Uma lista que rola. */
     class Scroller(val left: Int, val right: Int, val forward: () -> Boolean, val back: () -> Boolean)
     /** menu: os menus do player abrem numa janela menor que a tela. */
@@ -23,6 +28,11 @@ class MenuService : AccessibilityService() {
     override fun onServiceConnected() { instance = this }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        if (instance === this) instance = null
+        return super.onUnbind(intent)
+    }
 
     override fun onDestroy() {
         if (instance === this) instance = null
@@ -84,18 +94,42 @@ class MenuService : AccessibilityService() {
             return on.split(':').any { ComponentName.unflattenFromString(it) == me }
         }
 
+        private var waitingSince = 0L
+        private var asked = 0
+
         /**
-         * Depois de o app atualizar, a TCL não religa o serviço, mesmo com ele ligado nas configurações. O Android
-         * confere os serviços de novo quando um app muda alguma parte dele: aqui muda uma que não serve para mais nada.
+         * Só diz ON se o Android conectou o serviço de verdade. Ligado nas configurações mas sem conexão, pede a
+         * conexão de novo algumas vezes. Na thread principal, a cada segundo.
+         */
+        fun check(context: Context): State {
+            if (instance != null || !enabled(context)) {
+                waitingSince = 0
+                asked = 0
+                return if (instance != null) State.ON else State.OFF
+            }
+            val now = SystemClock.elapsedRealtime()
+            if (waitingSince == 0L) waitingSince = now
+            val waited = now - waitingSince
+            if (asked < 3 && waited > 1500 + asked * 5000L) { // antes disso, o Android às vezes conecta sozinho
+                asked++
+                rebind(context)
+            }
+            return if (waited > 8000) State.STUCK else State.STARTING
+        }
+
+        /**
+         * Quando o app atualiza (ou a TV reinicia), o Android tenta conectar o serviço com o app ainda fechado, a
+         * TCL proíbe, e ninguém tenta de novo: a chave fica ligada com o serviço parado. O Android confere os
+         * serviços outra vez quando um app muda de estado: aqui o nosso passa de "padrão" a "ligado" ou volta, que
+         * dão no mesmo.
          */
         fun rebind(context: Context) {
             if (instance != null || !enabled(context)) return
             val pm = context.packageManager
-            val part = ComponentName(context.packageName, "${MenuService::class.java.`package`!!.name}.Rebind")
-            val off = pm.getComponentEnabledSetting(part) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            pm.setComponentEnabledSetting(
-                part,
-                if (off) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            val on = pm.getApplicationEnabledSetting(context.packageName) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            pm.setApplicationEnabledSetting(
+                context.packageName,
+                if (on) PackageManager.COMPONENT_ENABLED_STATE_DEFAULT else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                 PackageManager.DONT_KILL_APP,
             )
         }

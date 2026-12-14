@@ -2,11 +2,8 @@ package io.github.brennergpcosta.stremiocontroller.tv
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -39,13 +36,13 @@ class MainActivity : Activity() {
         setContentView(R.layout.main)
         Core.start(this)
         findViewById<Button>(R.id.notifButton).setOnClickListener {
-            open(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+            open(Permission.NOTIFICATIONS)
         }
         findViewById<Button>(R.id.overlayButton).setOnClickListener {
-            open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            open(Permission.OVERLAY)
         }
         findViewById<Button>(R.id.accessButton).setOnClickListener {
-            open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            open(Permission.ACCESS)
         }
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
         findViewById<Button>(R.id.updateButton).setOnClickListener {
@@ -66,7 +63,6 @@ class MainActivity : Activity() {
         visible = true
         Updater.check(every = 10 * 60_000L)
         Core.rebind(this)
-        handler.postDelayed({ MenuService.rebind(this) }, 1500) // se o Android não o ligar sozinho antes
         handler.post(update)
     }
 
@@ -76,12 +72,8 @@ class MainActivity : Activity() {
         handler.removeCallbacks(update)
     }
 
-    private fun open(intent: Intent) {
-        try {
-            startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.no_settings, Toast.LENGTH_LONG).show()
-        }
+    private fun open(permission: Permission) {
+        if (!permission.open(this)) Toast.makeText(this, R.string.no_settings, Toast.LENGTH_LONG).show()
     }
 
     private fun render() {
@@ -102,36 +94,43 @@ class MainActivity : Activity() {
         }
 
         val notif = Core.listenerEnabled(this)
-        permission(R.id.notifState, R.id.notifButton, notif)
-        permission(R.id.overlayState, R.id.overlayButton, Settings.canDrawOverlays(this))
-        permission(R.id.accessState, R.id.accessButton, MenuService.enabled(this))
-
+        val access = MenuService.check(this)
         // Permissão ligada, mas o Android não conectou: o normal é levar um instante. Se passar disso, avisa o
         // que fazer, porque sem a conexão a TV fecha o app logo depois de ele sair da tela.
         val now = SystemClock.elapsedRealtime()
         if (!notif || ListenerService.connected) offSince = 0 else if (offSince == 0L) offSince = now
         val waiting = offSince != 0L
         val stuck = waiting && now - offSince > 6000
+        val accessStuck = access == MenuService.State.STUCK
+
+        // "Ligado" só se está funcionando de verdade, não só ligado nas configurações
+        permission(R.id.notifState, R.id.notifButton, notif, waiting, stuck)
+        permission(R.id.overlayState, R.id.overlayButton, Settings.canDrawOverlays(this))
+        permission(
+            R.id.accessState, R.id.accessButton, access != MenuService.State.OFF,
+            access == MenuService.State.STARTING, accessStuck,
+        )
 
         val status = when {
             Core.serverError != null -> R.string.status_port
             !notif -> R.string.status_permission
             stuck -> R.string.status_stuck
             waiting -> R.string.status_waiting
+            accessStuck -> R.string.status_access_stuck
             Core.stremioPlaying -> R.string.status_playing
             Core.stremioActive -> R.string.status_paused
             else -> R.string.status_idle
         }
         findViewById<TextView>(R.id.status).run {
             setText(status)
-            setTextColor(getColor(if (stuck || !notif || Core.serverError != null) R.color.warn else R.color.text))
+            setTextColor(getColor(if (stuck || accessStuck || !notif || Core.serverError != null) R.color.warn else R.color.text))
         }
     }
 
-    private fun permission(stateId: Int, buttonId: Int, on: Boolean) {
+    private fun permission(stateId: Int, buttonId: Int, on: Boolean, waiting: Boolean = false, stuck: Boolean = false) {
         findViewById<TextView>(stateId).run {
-            setText(if (on) R.string.perm_on else R.string.perm_off)
-            setTextColor(getColor(if (on) R.color.ok else R.color.warn))
+            setText(if (!on) R.string.perm_off else if (stuck) R.string.perm_stuck else if (waiting) R.string.perm_waiting else R.string.perm_on)
+            setTextColor(getColor(if (on && !stuck) R.color.ok else R.color.warn))
         }
         findViewById<Button>(buttonId).setText(if (on) R.string.perm_change else R.string.perm_enable)
     }

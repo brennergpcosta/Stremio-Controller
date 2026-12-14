@@ -9,6 +9,9 @@
     <string name="access_text">Lets your phone change the audio, subtitles and player, using Stremio’s own menus. The app only looks at the Stremio screen, and only when your phone asks.</string>
     <string name="perm_on">On</string>
     <string name="perm_off">Off</string>
+    <string name="perm_waiting">Connecting…</string>
+    <string name="perm_stuck">On, but stopped</string>
+    <string name="status_access_stuck">The TV stopped this app’s Accessibility. Press “Open settings”, go into Stremio Controller TV, and turn it off and on again.</string>
     <string name="perm_enable">Turn on</string>
     <string name="perm_change">Open settings</string>
     <string name="new_qr">New QR code</string>

@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -25,7 +26,7 @@ object Core {
     private lateinit var remote: Remote
     private lateinit var screen: TvScreen
     private val menus = Menus(
-        rebind = { MenuService.rebind(app) },
+        connect = { MenuService.enabled(app).also { if (it) main.post { MenuService.rebind(app) } } },
         bringToFront = { main.post { bringToFront(it) } },
         setPlaying = { main.post { watcher.setPlaying(it) } },
         onReload = { main.post { watcher.afterReload(it) } },
@@ -54,6 +55,7 @@ object Core {
         Updater.start(app) { main.post { push() } }
         main.post(object : Runnable {
             override fun run() {
+                MenuService.check(app)
                 // Com um celular conectado, confere mais vezes: é nele que o aviso aparece
                 Updater.check(if (server?.hasPeers == true) 15 * 60_000L else Updater.EVERY)
                 if (server?.hasPeers == true) {
@@ -95,6 +97,7 @@ object Core {
             "hello" -> tick()
             "popts" -> sendOptions(peer)
             "update" -> update(peer)
+            "perm" -> openPermission(peer, c.text("what"))
             "menu", "menuPick" -> {
                 watcher.refresh()
                 watcher.player() // atualiza qual é o vídeo
@@ -199,11 +202,27 @@ object Core {
         }
     }
 
+    /** Fora da tela, o Android só deixa abrir alguma coisa com a permissão de sobrepor ou com a Acessibilidade. */
+    private val canOpen get() = MainActivity.visible || Settings.canDrawOverlays(app) || MenuService.instance != null
+
+    /** Pedido pelo celular: abre na TV a tela de configurações da permissão que falta. */
+    private fun openPermission(peer: LanServer.Peer, id: String) {
+        val p = Permission.of(id) ?: return
+        fun answer(key: String) = peer.send(JSONObject().put("t", "toast").put("key", key))
+        if (!canOpen) return answer("permManual")
+        fun open() = answer(if (p.open(app)) "permOnTv" else "permManual")
+        if (!screen.off) return open()
+        thread(name = "wake", isDaemon = true) {
+            val on = screen.wake()
+            main.post { if (on) open() else answer("wakeFailed") }
+        }
+    }
+
     /** Pedido pelo celular: abre o instalador na TV, onde a pessoa confirma. */
     private fun update(peer: LanServer.Peer) {
         val key = when {
-            // Fora da tela, o Android só deixa abrir alguma coisa com essa permissão
-            !MainActivity.visible && !Settings.canDrawOverlays(app) -> "needOverlay"
+            !canOpen -> "needOverlay"
+            Build.VERSION.SDK_INT >= 26 && !app.packageManager.canRequestPackageInstalls() -> "needInstall"
             Updater.install(app) -> "updateOnTv"
             else -> "updateFailed"
         }
