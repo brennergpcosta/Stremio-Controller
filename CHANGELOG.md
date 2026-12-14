@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.14.0 - 2026-12-14
+
+- O app da TV volta sozinho depois de atualizar, em um ou dois minutos, mesmo sem escolher **Abrir** no fim. Antes, em TVs como as da TCL, ele ficava fechado e o celular dizia que a TV não respondeu. **Ao atualizar para esta versão, escolha Abrir mais uma vez**: quem volta sozinho é o app a partir da 1.14.0.
+- O pareamento continua valendo depois de atualizar: não precisa ler o QR code de novo, e os avisos do celular agora dizem isso.
+- Conserto: o Stremio da TV às vezes voltava só com o som e a tela preta, depois de a TV apagar ou de sair do Stremio e voltar (acontece com os players MPV e VLC dele). O app agora percebe e recarrega o vídeo no mesmo ponto, em uns 30 segundos, seja o play pelo celular ou pelo controle remoto. Áudio e legenda podem voltar ao padrão. Precisa da permissão **Acessibilidade**.
+- Conserto: a Acessibilidade do app da TV parava depois de uma atualização, mesmo aparecendo ligada. Agora ela religa sozinha.
+- Quando falta uma permissão na TV, o celular mostra o botão **Abrir na TV**, que abre lá a tela de configurações certa: é só ligar com o controle remoto.
+- O celular diz o que houve quando não acha a TV: se o app está fechado (abra o Stremio Controller TV) ou se a TV saiu da rede (ligue pelo controle remoto).
+- TV com mais de um Stremio instalado: o celular mostra o que está tocando.
+
 ## 1.13.0 - 2026-12-14
 
 - Nome nos aparelhos: em "Onde assistir", toque em **Editar** e escreva o nome que quiser ("TV da sala", "PC do escritório"). Ele aparece na lista e na barra de baixo; vazio, volta para PC ou TV. O nome fica guardado só no celular. No leitor de QR code, o lápis ao lado de cada aparelho faz o mesmo.
