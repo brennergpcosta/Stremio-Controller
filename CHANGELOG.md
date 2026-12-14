@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.12.0 - 2026-12-14
+
+- Instalador do programa do PC: baixe o `StremioController-Setup.exe` da release e abra. Ele instala como um programa normal do Windows, só para o seu usuário e sem pedir senha de administrador: atalho no menu Iniciar, "Iniciar com o Windows" marcado e desinstalador em "Aplicativos instalados".
+- O instalador também liga a porta de controle do Stremio, no lugar do `porta-ligar.reg` (o Windows pede permissão uma vez; se a porta já estiver ligada, a opção nem aparece).
+- Para quem já usa o `.exe` solto: o instalador fecha o programa, passa o "Iniciar com o Windows" para a pasta nova e apaga o `.exe` antigo. O pareamento do celular e as contas continuam.
+- A atualização automática continua igual, e "Aplicativos instalados" mostra a versão nova depois de cada atualização.
+- Ao desinstalar, ele pergunta se apaga também o pareamento e as contas salvas.
+
 ## 1.11.0 - 2026-12-14
 
 - TV com a tela apagada (desligada pelo controle remoto, em espera): tocar ou abrir um vídeo pelo celular acende a TV, traz o Stremio para a frente e começa a tocar. Antes, o play voltava sozinho para pausado. Precisa da permissão "Sobrepor a outros apps", a mesma que já serve para abrir filmes pelo celular.
