@@ -49,14 +49,15 @@ class StremioWatcher(
     /** Muda quando começa outro vídeo. */
     val media get() = mediaKey
 
-    /** Procura a sessão do Stremio: a que está tocando, senão a primeira. */
+    /** Procura a sessão do Stremio: a que está tocando, senão a do Stremio da loja, senão a de outra versão dele. */
     fun refresh() {
         val all = try {
             manager.getActiveSessions(component).filter { it.packageName.startsWith(PACKAGE_PREFIX) && alive(it) }
         } catch (e: SecurityException) {
             emptyList() // sem a permissão
         }
-        val best = all.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: all.firstOrNull()
+        val best = all.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            ?: all.firstOrNull { it.packageName == OFFICIAL } ?: all.firstOrNull()
         if (best?.sessionToken == controller?.sessionToken) return
         controller?.unregisterCallback(callback)
         controller = best
@@ -242,6 +243,7 @@ class StremioWatcher(
 
     companion object {
         private const val PACKAGE_PREFIX = "com.stremio."
+        private const val OFFICIAL = "com.stremio.one"
         private val URI_KEYS = listOf(
             MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
             MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI,

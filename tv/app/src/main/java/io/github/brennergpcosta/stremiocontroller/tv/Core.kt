@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import org.json.JSONArray
@@ -31,6 +32,8 @@ object Core {
         bringToFront = { main.post { bringToFront(it) } },
         setPlaying = { main.post { watcher.setPlaying(it) } },
         onReload = { main.post { watcher.afterReload(it) } },
+        savedPlayer = { app.getSharedPreferences("stremio", Context.MODE_PRIVATE).getString("player", null) },
+        savePlayer = { app.getSharedPreferences("stremio", Context.MODE_PRIVATE).edit().putString("player", it).apply() },
     )
     private var server: LanServer? = null
 
@@ -55,8 +58,14 @@ object Core {
         ).also { it.start() }
         Updater.start(app) { main.post { push() } }
         main.post(object : Runnable {
+            private var postponed = 0L
+
             override fun run() {
                 MenuService.check(app)
+                if (postponed == 0L || SystemClock.elapsedRealtime() - postponed > Revive.EVERY) {
+                    postponed = SystemClock.elapsedRealtime()
+                    Revive.postpone(app, listenerEnabled(app))
+                }
                 // Com um celular conectado, confere mais vezes: é nele que o aviso aparece
                 Updater.check(if (server?.hasPeers == true) 15 * 60_000L else Updater.EVERY)
                 if (server?.hasPeers == true) {
@@ -128,6 +137,7 @@ object Core {
     /** O play que espera a tela acender, e quantos vídeos esperam por ela para abrir. */
     private var playJob: Any? = null
     private var opening = 0
+    private var pictureJob: Any? = null
 
     private fun endPlay() {
         playJob = null
@@ -138,7 +148,7 @@ object Core {
 
     private fun beforePlay(pkg: String): Boolean {
         if (!screen.off) {
-            bringToFront(pkg)
+            if (bringToFront(pkg)) main.postDelayed({ checkPicture(pkg) }, 1500)
             return false
         }
         if (!Settings.canDrawOverlays(app)) { // sem ela, o Android não deixa acender a TV daqui
@@ -173,13 +183,44 @@ object Core {
                 if (playJob !== job) return
                 watcher.refresh()
                 good = if (watcher.playing) good + 1 else 0
-                if (good >= 2 || ++tries > 12) return endPlay()
+                if (good >= 2) {
+                    endPlay()
+                    return checkPicture(pkg)
+                }
+                if (++tries > 12) return endPlay()
                 // Sem a Acessibilidade não dá para saber o que está na tela: traz o Stremio uma vez só
                 if (tries == 1 || MenuService.instance != null) bringToFront(pkg)
                 watcher.setPlaying(true)
                 main.postDelayed(this, 1000)
             }
         }.run()
+    }
+
+    /**
+     * Depois de sair da tela (ou de a TV apagar), o Stremio pode voltar a tocar só o som: confere a imagem e, se não
+     * veio, recarrega o vídeo. Só com a Acessibilidade ligada, do Android 11 em diante.
+     */
+    private fun checkPicture(pkg: String) {
+        val service = MenuService.instance ?: return
+        val check = PictureCheck()
+        val job = Any()
+        pictureJob = job
+        fun look(): Unit = service.lit(pkg) { lit ->
+            main.postDelayed({
+                watcher.refresh()
+                if (pictureJob !== job || !watcher.playing || watcher.pkg != pkg) return@postDelayed
+                when (check.look(lit)) {
+                    PictureCheck.Result.PICTURE -> pictureJob = null
+                    PictureCheck.Result.LOOKING -> look()
+                    PictureCheck.Result.BLACK -> {
+                        pictureJob = null
+                        toastAll("pictureFix")
+                        menus.reloadPicture(pkg, watcher.now) { ok -> if (!ok) toastAll("pictureFailed") }
+                    }
+                }
+            }, PictureCheck.EVERY)
+        }
+        look()
     }
 
     /** Antes de abrir um vídeo, fora da thread principal. Devolve false se a TV não acendeu. */
@@ -191,16 +232,18 @@ object Core {
 
     /**
      * Play com o Stremio fora da tela (na tela inicial da TV, por exemplo): sem isto, só o som tocaria. Com
-     * SINGLE_TOP, o Android só traz de volta a tela que já estava aberta, com o player como ficou.
+     * SINGLE_TOP, o Android só traz de volta a tela que já estava aberta, com o player como ficou. Devolve false se
+     * ele já estava na tela ou não deu para trazer.
      */
-    private fun bringToFront(pkg: String) {
-        if (!Settings.canDrawOverlays(app) || MenuService.instance?.isFront(pkg) == true) return
+    private fun bringToFront(pkg: String): Boolean {
+        if (!Settings.canDrawOverlays(app) || MenuService.instance?.isFront(pkg) == true) return false
         val pm = app.packageManager
-        val intent = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg) ?: return
-        try {
+        val intent = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg) ?: return false
+        return try {
             app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-        } catch (e: ActivityNotFoundException) {
-            // o play segue mesmo assim
+            true
+        } catch (e: ActivityNotFoundException) { // o play segue mesmo assim
+            false
         }
     }
 
