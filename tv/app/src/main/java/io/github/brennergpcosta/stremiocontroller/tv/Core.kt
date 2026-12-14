@@ -183,9 +183,7 @@ object Core {
                 if (playJob !== job) return
                 watcher.refresh()
                 good = if (watcher.playing) good + 1 else 0
-                if (good >= 2) {
-                    return endPlay()
-                }
+                if (good >= 2) return endPlay()
                 if (++tries > 12) return endPlay()
                 // Sem a Acessibilidade não dá para saber o que está na tela: traz o Stremio uma vez só
                 if (tries == 1 || MenuService.instance != null) bringToFront(pkg)
@@ -200,6 +198,7 @@ object Core {
     /** O Stremio saiu da tela, ou a TV apagou, desde a última vez que a imagem foi conferida. */
     private var pictureDoubt = true
     private var pictureJob: Any? = null
+    /** Quando o vídeo foi recarregado, até a imagem aparecer. */
     private var pictureFixed = 0L
 
     /** O Stremio apareceu na tela. Na thread principal. */
@@ -237,6 +236,7 @@ object Core {
                     PictureCheck.Result.PICTURE -> {
                         pictureJob = null
                         pictureDoubt = false
+                        pictureFixed = 0
                     }
                     PictureCheck.Result.LOOKING -> look()
                     PictureCheck.Result.BLACK -> {
@@ -259,7 +259,10 @@ object Core {
         }
         pictureFixed = now
         toastAll("pictureFix")
-        menus.reloadPicture(pkg, watcher.now) { ok -> if (!ok) toastAll("pictureFailed") }
+        menus.reloadPicture(pkg, watcher.now) { ok ->
+            if (ok) main.post { pictureDoubt = true } // confere se adiantou
+            else toastAll("pictureFailed")
+        }
     }
 
     /** Antes de abrir um vídeo, fora da thread principal. Devolve false se a TV não acendeu. */
