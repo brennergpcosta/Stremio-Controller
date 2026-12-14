@@ -13,6 +13,7 @@ import android.service.notification.NotificationListenerService
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import kotlin.concurrent.thread
 
 /** Liga o servidor do celular ao Stremio da TV. Vive enquanto o processo viver. */
 @SuppressLint("StaticFieldLeak") // só o contexto do aplicativo
@@ -22,6 +23,7 @@ object Core {
     private lateinit var app: Context
     private lateinit var watcher: StremioWatcher
     private lateinit var remote: Remote
+    private lateinit var screen: TvScreen
     private val menus = Menus(
         rebind = { MenuService.rebind(app) },
         bringToFront = { main.post { bringToFront(it) } },
@@ -38,8 +40,9 @@ object Core {
     fun start(context: Context) {
         if (server != null) return
         app = context.applicationContext
-        watcher = StremioWatcher(app, listener(app), main, ::bringToFront) { push() }
-        remote = Remote(app, { server?.broadcast(it) }, { main.post { push() } })
+        screen = TvScreen(app)
+        watcher = StremioWatcher(app, listener(app), main, ::beforePlay) { push() }
+        remote = Remote(app, { server?.broadcast(it) }, { main.post { push() } }, ::wakeToOpen)
         server = LanServer(
             port = PORT,
             key = { key(app) },
@@ -79,7 +82,8 @@ object Core {
         s.broadcast(
             JSONObject().put("t", "state").put("ver", BuildConfig.VERSION_NAME)
                 .put("stremio", stremio)
-                .put("player", watcher.player() ?: JSONObject.NULL)
+                .put("player", watcher.player()?.also { if (playJob != null) it.put("paused", false) } ?: JSONObject.NULL)
+                .put("waking", playJob != null || opening > 0)
                 .put("accounts", JSONArray())
                 .put("update", Updater.ready?.version ?: ""),
         )
@@ -97,6 +101,11 @@ object Core {
                 menus.command(c, watcher.pkg, watcher.media, watcher.reloading, watcher.now) { peer.send(it) }
             }
             "toggle", "skip", "seek", "volume", "pset" -> {
+                if (c.optString("c") == "toggle" && playJob != null) { // desistiu antes de a TV tocar
+                    endPlay()
+                    watcher.setPlaying(false)
+                    return
+                }
                 if (!watcher.command(c)) {
                     peer.send(JSONObject().put("t", "toast").put("key", "nothingPlaying"))
                     return
@@ -107,6 +116,71 @@ object Core {
                 }, 250)
             }
         }
+    }
+
+    // ---- Acordar a TV ----
+
+    /** O play que espera a tela acender, e quantos vídeos esperam por ela para abrir. */
+    private var playJob: Any? = null
+    private var opening = 0
+
+    private fun endPlay() {
+        playJob = null
+        push()
+    }
+
+    private fun beforePlay(pkg: String): Boolean {
+        val off = screen.off
+        screen.wake()
+        if (!off) {
+            bringToFront(pkg)
+            return false
+        }
+        val job = Any()
+        playJob = job
+        push()
+        thread(name = "wake", isDaemon = true) {
+            val on = screen.wakeAndWait()
+            main.post {
+                if (playJob !== job) return@post
+                if (on) playAwake(job, pkg) else {
+                    endPlay()
+                    server?.broadcast(JSONObject().put("t", "toast").put("key", "wakeFailed"))
+                }
+            }
+        }
+        return true
+    }
+
+    /**
+     * Com a tela recém-acesa, a TV pode mostrar antes a tela inicial, e o player do Stremio ainda está voltando
+     * e perde o play: confere e repete até ele tocar.
+     */
+    private fun playAwake(job: Any, pkg: String) {
+        var tries = 0
+        var good = 0
+        object : Runnable {
+            override fun run() {
+                if (playJob !== job) return
+                watcher.refresh()
+                good = if (watcher.playing) good + 1 else 0
+                if (good >= 2 || ++tries > 12) return endPlay()
+                // Sem a Acessibilidade não dá para saber o que está na tela: traz o Stremio uma vez só
+                if (tries == 1 || MenuService.instance != null) bringToFront(pkg)
+                watcher.setPlaying(true)
+                main.postDelayed(this, 1000)
+            }
+        }.run()
+    }
+
+    /** Antes de abrir um vídeo, fora da thread principal. Devolve false se a TV não acendeu. */
+    private fun wakeToOpen(): Boolean {
+        if (!screen.off) {
+            screen.wake()
+            return true
+        }
+        main.post { playJob = null; opening++; push() }
+        return screen.wakeAndWait().also { main.post { opening--; push() } }
     }
 
     /**

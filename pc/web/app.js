@@ -84,6 +84,7 @@ const OWN = {
     menuOldTv: "Esta TV não deixa o app abrir esse menu: precisa do Android 12 ou mais novo.",
     needAccess: "Na TV, abra o Stremio Controller TV e ligue \"Acessibilidade\"",
     needOverlay: "Na TV, abra o Stremio Controller TV e ligue \"Sobrepor a outros apps\"",
+    wakingTv: "Acordando a TV…", wakeFailed: "A TV não acendeu. Ligue pelo controle remoto e tente de novo.",
     openedDetail: "O Stremio não toca essa fonte direto: abri a página do título na TV", noStremio: "Não achei o Stremio na TV",
     accCurrent_tv: "Em uso", accRelogin_tv: "Entre de novo", accSwitching_tv: "Trocando de conta…",
     accHint_tv: "As contas ficam salvas só na TV, criptografadas. Trocar aqui não troca a conta do Stremio da TV: use a mesma nos dois.",
@@ -106,7 +107,7 @@ const OWN = {
     lostRetryIn: "Tento de novo sozinho em **{{s}}** s. Enquanto isso, confira:", lostRetrying: "Tentando de novo…",
     lostCheck1: "O PC está ligado e o Stremio Controller aberto (ícone perto do relógio).",
     lostCheck2: "O celular está no mesmo Wi-Fi do PC.", lostCheck3: "O endereço do PC não mudou. Se mudou, leia o QR code de novo.",
-    lostCheck1_tv: "A TV está ligada. Se ela reiniciou, abra o Stremio Controller TV uma vez.",
+    lostCheck1_tv: "A TV está na tomada e acorda pelo controle remoto: desligada há muito tempo, ela pode sair da rede, e aí o celular não consegue acordar. Se ela reiniciou, abra o Stremio Controller TV uma vez.",
     lostCheck2_tv: "O celular está no mesmo Wi-Fi da TV.", lostCheck3_tv: "O endereço da TV não mudou. Se mudou, leia o QR code de novo.",
     retryNow: "Tentar agora", waitTitle: "Conectando ao PC…", waitTitle_tv: "Conectando à TV…",
     closedTitle: "O Stremio está fechado no PC", closedText: "Abra o Stremio no PC, ou abra daqui com uma das contas.",
@@ -181,6 +182,7 @@ const OWN = {
     menuOldTv: "This TV does not let the app open that menu: it needs Android 12 or newer.",
     needAccess: "On the TV, open Stremio Controller TV and turn on \"Accessibility\"",
     needOverlay: "On the TV, open Stremio Controller TV and turn on \"Display over other apps\"",
+    wakingTv: "Waking the TV…", wakeFailed: "The TV did not turn on. Turn it on with the remote and try again.",
     openedDetail: "Stremio can't play this source directly: I opened the title page on the TV", noStremio: "Could not find Stremio on the TV",
     accCurrent_tv: "In use", accRelogin_tv: "Log in again", accSwitching_tv: "Switching account…",
     accHint_tv: "Accounts are saved only on the TV, encrypted. Switching here does not switch the account in Stremio on the TV: use the same one in both.",
@@ -202,7 +204,7 @@ const OWN = {
     lostRetryIn: "Trying again by myself in **{{s}}** s. Meanwhile, check:", lostRetrying: "Trying again…",
     lostCheck1: "The PC is on and Stremio Controller is running (icon next to the clock).",
     lostCheck2: "The phone is on the same Wi-Fi as the PC.", lostCheck3: "The PC address didn't change. If it did, scan the QR code again.",
-    lostCheck1_tv: "The TV is on. If it restarted, open Stremio Controller TV once.",
+    lostCheck1_tv: "The TV is plugged in and wakes with its remote: after a long time off, it may leave the network, and then the phone can't wake it. If it restarted, open Stremio Controller TV once.",
     lostCheck2_tv: "The phone is on the same Wi-Fi as the TV.", lostCheck3_tv: "The TV address didn't change. If it did, scan the QR code again.",
     retryNow: "Try now", waitTitle: "Connecting to the PC…", waitTitle_tv: "Connecting to the TV…",
     closedTitle: "Stremio is closed on the PC", closedText: "Open Stremio on the PC, or open it from here with one of the accounts.",
@@ -621,6 +623,7 @@ function onMessage(m) {
       const hadStremio = !!st.stremio;
       const oldAccount = accountOf(st);
       const old = st.player;
+      const wasWaking = !!st.waking;
       st = m;
       stAt = performance.now();
       showVersion(m.ver);
@@ -634,6 +637,7 @@ function onMessage(m) {
         if (TV && loginFrom !== null && m.stremio?.login && m.stremio.profile !== loginFrom) $("loginSheet").close();
       }
       playerChanged(old, m.player);
+      if (!!m.waking !== wasWaking) wakingChanged();
       render();
       return;
     }
@@ -659,9 +663,17 @@ function onMessage(m) {
   }
 }
 
+// A TV estava com a tela apagada e está acendendo para tocar
+function wakingChanged() {
+  if (st.waking) { toast(T("wakingTv"), { spin: true, hold: true }); return; }
+  if (opening) { opening.at = performance.now(); toast(T("openingOnPc"), { spin: true, hold: true }); }
+  else if (st.player && !st.player.paused) toast(T("playingOnPc"));
+  else hideToast();
+}
+
 // Avisos de quando o vídeo muda sozinho no PC (pausado pelo teclado, outro vídeo, etc.)
 function playerChanged(old, p) {
-  if (opening && p) {
+  if (opening && p && !st.waking) {
     const key = `${p.title}|${Math.round(p.duration || 0)}`;
     if (key !== opening.from || performance.now() - opening.at > 4000) { stopOpening(true); return; }
   }
@@ -707,7 +719,7 @@ function renderBar() {
   $("bar").classList.toggle("playing", playing && on);
   const pt = splitTitle(p?.title);
   $("nowTitle").textContent = p && on ? pt.name || "…" : on || !isLost() ? T("nothingPlaying") : T("disconnected");
-  $("nowSub").textContent = opening ? T("openingOnPc")
+  $("nowSub").textContent = st.waking && on ? T("wakingTv") : opening ? T("openingOnPc")
     : p && on ? (pt.sub || (p.paused ? T("paused") : T("playingOnPc")))
     : !on ? T(connKey)
     : s ? T("pcConnected") : T("stremioClosed");
@@ -773,7 +785,7 @@ function renderPlayer() {
     t.className = "ctl-title " + sizeClass(title, 14, 30);
   }
   $("ctlSub").textContent = has ? pt.sub : T("pickSomething");
-  $("ctlState").textContent = opening ? T("openingOnPc") : !connected() ? T(connKey) : has ? T(p.paused ? "pausedOnPc" : "playingOnPc") : st.stremio ? T("nothingPlaying") : T("stremioClosed");
+  $("ctlState").textContent = st.waking && connected() ? T("wakingTv") : opening ? T("openingOnPc") : !connected() ? T(connKey) : has ? T(p.paused ? "pausedOnPc" : "playingOnPc") : st.stremio ? T("nothingPlaying") : T("stremioClosed");
   ctl.classList.toggle("playing", has && !p.paused && connected());
   setImg($("ctlPoster"), has ? safeImg(p.poster) : "");
   for (const b of document.querySelectorAll(".controls .rb")) b.disabled = !has;

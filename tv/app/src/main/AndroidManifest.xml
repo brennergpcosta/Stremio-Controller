@@ -7,6 +7,10 @@
     <!-- Deixa abrir o Stremio com o nosso app em segundo plano -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Acende a tela da TV quando o celular manda tocar -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
+
     <!-- Abre o instalador do Android com a versão nova: quem confirma é a pessoa, na TV -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
