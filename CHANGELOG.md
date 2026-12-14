@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 - 2026-12-13
+
+- App novo para Android TV e Google TV, o Stremio Controller TV (`StremioControllerTV.apk`): o celular controla o que está tocando no Stremio da TV, sem o PC. Pareia pelo QR code e mostra título, capa e tempo, com tocar/pausar, ±10 s, barra de tempo, velocidade e volume. Nada aparece na tela da TV quando você manda um comando. Como instalar: seção "Na TV" do README.
+- Volume da TV com soundbar ou receiver: o celular mostra o volume de agora e o pedido (por exemplo, "4 → 9") até o aparelho chegar lá.
+- No PC, nada muda nesta versão.
+
 ## 1.5.0 - 2026-11-18
 
 - Trocar de conta no próprio Stremio do PC: um botão novo na barra de cima, ao lado do botão do QR code, mostra as contas salvas neste PC e troca com um clique. Também tem "Adicionar conta".
