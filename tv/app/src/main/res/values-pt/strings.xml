@@ -8,6 +8,9 @@
     <string name="access_text">Deixa o celular trocar áudio, legenda e player, pelos menus do próprio Stremio. O app só olha a tela do Stremio, e só quando o celular pede.</string>
     <string name="perm_on">Ligado</string>
     <string name="perm_off">Desligado</string>
+    <string name="perm_waiting">Conectando…</string>
+    <string name="perm_stuck">Ligado, mas parado</string>
+    <string name="status_access_stuck">A TV parou a Acessibilidade deste app. Aperte “Abrir configurações”, entre em Stremio Controller TV, desligue e ligue de novo.</string>
     <string name="perm_enable">Ligar</string>
     <string name="perm_change">Abrir configurações</string>
     <string name="new_qr">Trocar QR code</string>

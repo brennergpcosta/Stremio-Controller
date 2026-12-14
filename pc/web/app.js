@@ -82,8 +82,13 @@ const OWN = {
     menuChanged: "As opções mudaram na TV. Tente de novo.", menuBusy: "A TV ainda está no pedido anterior. Espere um instante.",
     menuNone: "Este vídeo não tem essa opção na TV.",
     menuOldTv: "Esta TV não deixa o app abrir esse menu: precisa do Android 12 ou mais novo.",
-    needAccess: "Na TV, abra o Stremio Controller TV e ligue \"Acessibilidade\"",
-    needOverlay: "Na TV, abra o Stremio Controller TV e ligue \"Sobrepor a outros apps\"",
+    permTitle: "Falta uma permissão na TV", permOpen: "Abrir na TV",
+    needAccess: "Para mudar áudio, legenda e player, o app da TV precisa da Acessibilidade. Toque em **Abrir na TV** e, com o controle remoto, entre em **Stremio Controller TV** e ligue.",
+    accessStuck: "A TV parou a Acessibilidade do app, mesmo mostrando ligada. Isso pode acontecer depois de uma atualização. Toque em **Abrir na TV** e, com o controle remoto, entre em **Stremio Controller TV**, desligue e ligue de novo.",
+    needOverlay: "Para o celular abrir vídeos e acender a TV, ligue **Sobrepor a outros apps** para o **Stremio Controller TV**, com o controle remoto.",
+    needInstall: "Para atualizar, a TV precisa deixar o **Stremio Controller TV** instalar apps. Ligue com o controle remoto e toque em Atualizar de novo.",
+    permOnTv: "Abri na TV. Use o controle remoto.",
+    permManual: "A TV não deixou abrir daqui. Na TV, abra o Stremio Controller TV e ligue por lá.",
     wakingTv: "Acordando a TV…", wakeFailed: "A TV não acendeu. Ligue pelo controle remoto e tente de novo.",
     openedDetail: "O Stremio não toca essa fonte direto: abri a página do título na TV", noStremio: "Não achei o Stremio na TV",
     accCurrent_tv: "Em uso", accRelogin_tv: "Entre de novo", accSwitching_tv: "Trocando de conta…",
@@ -95,7 +100,7 @@ const OWN = {
     deniedText_tv: "Este celular usa um QR code antigo. Na TV, abra o Stremio Controller TV e leia o código de novo.",
     lostText_tv: "Confira se a TV está ligada e se o celular está no mesmo Wi-Fi dela. Se estiver tudo certo, abra o Stremio Controller TV na TV e espere alguns segundos: algumas TVs fecham o app quando reiniciam. Se o endereço da TV mudou, leia o QR code de novo.",
     closedTitle_tv: "Falta uma permissão na TV",
-    closedText_tv: "Na TV, abra o Stremio Controller TV e ligue o \"Acesso a notificações\".",
+    closedText_tv: "Na TV, ligue o **Acesso a notificações** para o **Stremio Controller TV**, com o controle remoto.",
     // Visual Cartaz
     brand: "Stremio Controle", navHome: "Início", navLib: "Biblioteca", navSearch: "Buscar",
     pairStep1: "No PC, clique no ícone do Stremio Controller, perto do relógio.", pairStep2: "Escolha **Mostrar QR code**.",
@@ -184,8 +189,13 @@ const OWN = {
     menuChanged: "The options changed on the TV. Try again.", menuBusy: "The TV is still on the previous request. Wait a moment.",
     menuNone: "This video does not have that option on the TV.",
     menuOldTv: "This TV does not let the app open that menu: it needs Android 12 or newer.",
-    needAccess: "On the TV, open Stremio Controller TV and turn on \"Accessibility\"",
-    needOverlay: "On the TV, open Stremio Controller TV and turn on \"Display over other apps\"",
+    permTitle: "A permission is missing on the TV", permOpen: "Open on the TV",
+    needAccess: "To change audio, subtitles and player, the TV app needs Accessibility. Tap **Open on the TV** and, with the remote, go into **Stremio Controller TV** and turn it on.",
+    accessStuck: "The TV stopped the app's Accessibility, even though it shows as on. This can happen after an update. Tap **Open on the TV** and, with the remote, go into **Stremio Controller TV** and turn it off and on again.",
+    needOverlay: "For the phone to open videos and wake the TV, turn on **Display over other apps** for **Stremio Controller TV**, with the remote.",
+    needInstall: "To update, the TV must let **Stremio Controller TV** install apps. Turn it on with the remote and tap Update again.",
+    permOnTv: "Opened on the TV. Use the remote.",
+    permManual: "The TV did not allow opening it from here. On the TV, open Stremio Controller TV and turn it on there.",
     wakingTv: "Waking the TV…", wakeFailed: "The TV did not turn on. Turn it on with the remote and try again.",
     openedDetail: "Stremio can't play this source directly: I opened the title page on the TV", noStremio: "Could not find Stremio on the TV",
     accCurrent_tv: "In use", accRelogin_tv: "Log in again", accSwitching_tv: "Switching account…",
@@ -197,7 +207,7 @@ const OWN = {
     deniedText_tv: "This phone uses an old QR code. On the TV, open Stremio Controller TV and scan the code again.",
     lostText_tv: "Check that the TV is on and that the phone is on the same Wi-Fi. If so, open Stremio Controller TV on the TV and wait a few seconds: some TVs close the app when they restart. If the TV address changed, scan the QR code again.",
     closedTitle_tv: "A permission is missing on the TV",
-    closedText_tv: "On the TV, open Stremio Controller TV and turn on \"Notification access\".",
+    closedText_tv: "On the TV, turn on **Notification access** for **Stremio Controller TV**, with the remote.",
     brand: "Stremio Remote", navHome: "Home", navLib: "Library", navSearch: "Search",
     pairStep1: "On the PC, click the Stremio Controller icon next to the clock.", pairStep2: "Choose **Mostrar QR code**.",
     pairStep3: "Tap the button below and point the camera at the code.",
@@ -671,6 +681,9 @@ function onMessage(m) {
     case "toast": {
       stopOpening(false);
       clearBusy();
+      if (PERMS[m.key]) { openPerm(m.key); return; }
+      const note = [...document.querySelectorAll(".perm-note")].find((n) => n.offsetParent);
+      if (note && m.key) { note.textContent = T(m.key, m.vars); return; }
       toast(m.key ? T(m.key, m.vars) : m.text);
       return;
     }
@@ -681,6 +694,29 @@ function onMessage(m) {
       if (m.ok && isOpen("telas")) closeLayer();
       return;
   }
+}
+
+// Permissão que falta na TV: o botão abre lá a tela de configurações dela, para só ligar com o controle remoto
+const PERMS = { needAccess: "access", accessStuck: "access", needOverlay: "overlay", needInstall: "install" };
+function permButton(what) {
+  const b = el("button", "btn", T("permOpen"));
+  const note = el("p", "hint perm-note"); // a resposta da TV: um aviso comum ficaria atrás da folha
+  b.addEventListener("click", () => { note.textContent = ""; send({ c: "perm", what }); });
+  const box = el("div");
+  box.append(b, note);
+  return box;
+}
+function permText(key) {
+  const p = el("p", "lead");
+  rich(p, T(key));
+  return p;
+}
+function openPerm(key) {
+  $("optSheet").dataset.kind = "perm";
+  $("optTitle").textContent = T("permTitle");
+  $("optBody").classList.remove("menu-busy");
+  $("optBody").replaceChildren(permText(key), permButton(PERMS[key]));
+  if (!$("optSheet").open) $("optSheet").showModal();
 }
 
 // A TV estava com a tela apagada e está acendendo para tocar
@@ -773,6 +809,7 @@ function renderClosed() {
   const key = JSON.stringify(list) + I18N.lang;
   if (key === accountsKey) return;
   accountsKey = key;
+  if (TV) { $("closedBtns").replaceChildren(permButton("notif")); return; }
   $("closedBtns").replaceChildren(...list.map((acc, i) => {
     const b = el("button", "open-acc");
     b.dataset.open = acc.p;
@@ -1909,7 +1946,7 @@ function renderOptSheet() {
   const o = popts;
   const kind = $("optSheet").dataset.kind;
   if (kind === "xplayer") { renderXplayerSheet(); return; }
-  if (kind === "menu") return; // TV: só muda quando ela responde
+  if (kind === "menu" || kind === "perm") return; // TV: só muda quando ela responde
   if (!o) { $("optSheet").close(); return; }
   const body = [];
   if (kind === "audio") {
@@ -1983,7 +2020,10 @@ function onMenu(m) {
   if (m.error) {
     const again = el("button", "btn", T("menuAgain"));
     again.addEventListener("click", () => askMenu({ c: "menu", fresh: true }));
-    $("optBody").replaceChildren(el("p", "lead", T(m.error)), again);
+    if (PERMS[m.error]) {
+      again.classList.add("ghost");
+      $("optBody").replaceChildren(permText(m.error), permButton(PERMS[m.error]), again);
+    } else $("optBody").replaceChildren(el("p", "lead", T(m.error)), again);
     return;
   }
   const tap = (col, i, o) => () => askMenu({ c: "menuPick", col, i, key: [o.name, ...(o.parts || [])].join("|") });

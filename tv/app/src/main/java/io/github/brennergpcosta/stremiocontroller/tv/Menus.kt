@@ -11,7 +11,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * tela não for a esperada, não aperta nada e o celular avisa. Nunca deixa um menu aberto.
  */
 class Menus(
-    private val rebind: () -> Unit,
+    /** Devolve false se a Acessibilidade está desligada nas configurações. */
+    private val connect: () -> Boolean,
     private val bringToFront: (String) -> Unit,
     private val setPlaying: (Boolean) -> Unit,
     private val onReload: (Before) -> Unit,
@@ -40,8 +41,8 @@ class Menus(
         thread.execute {
             try {
                 if (MenuService.instance == null) { // ligado nas configurações, mas a TV ainda não o conectou
-                    rebind()
-                    waitFor(4000) { MenuService.instance } ?: throw Failed("needAccess")
+                    if (!connect()) throw Failed("needAccess")
+                    waitFor(6000) { MenuService.instance } ?: throw Failed("accessStuck")
                 }
                 if (mediaKey != media) { // outro vídeo: outras faixas (os players são sempre os mesmos)
                     media = mediaKey
