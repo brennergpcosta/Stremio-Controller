@@ -76,6 +76,8 @@ const OWN = {
     loginText: "Para ver seus addons, sua biblioteca e o Continuar assistindo aqui, entre com a mesma conta que está no Stremio da TV. A senha é digitada só no site do Stremio, no celular.",
     loginOpenText: "O site do Stremio abre no celular. Entre com a sua conta e confirme o código. Depois volte para esta página.",
     loginCode: "Código: {{code}}", loginExpired: "O código venceu. Tente de novo.", loginFailed: "Não deu para entrar: {{error}}",
+    updateText: "A versão {{ver}} do app da TV está pronta. A TV vai pedir a sua confirmação; no fim, escolha \"Abrir\".",
+    updateBtn: "Atualizar", updateOnTv: "Confirme na TV e, no fim, escolha \"Abrir\"", updateFailed: "Não consegui abrir o instalador na TV",
     needOverlay: "Na TV, abra o Stremio Controller TV e ligue \"Sobrepor a outros apps\"",
     openedDetail: "O Stremio não toca essa fonte direto: abri a página do título na TV", noStremio: "Não achei o Stremio na TV",
     accCurrent_tv: "Em uso", accRelogin_tv: "Entre de novo", accSwitching_tv: "Trocando de conta…",
@@ -133,6 +135,8 @@ const OWN = {
     loginText: "To see your addons, library and Continue watching here, log in with the same account used in Stremio on the TV. You type the password only on the Stremio website, on your phone.",
     loginOpenText: "The Stremio website opens on your phone. Log in and confirm the code. Then come back to this page.",
     loginCode: "Code: {{code}}", loginExpired: "The code expired. Try again.", loginFailed: "Could not log in: {{error}}",
+    updateText: "Version {{ver}} of the TV app is ready. The TV will ask you to confirm; at the end, choose \"Open\".",
+    updateBtn: "Update", updateOnTv: "Confirm on the TV and choose \"Open\" at the end", updateFailed: "Could not open the installer on the TV",
     needOverlay: "On the TV, open Stremio Controller TV and turn on \"Display over other apps\"",
     openedDetail: "Stremio can't play this source directly: I opened the title page on the TV", noStremio: "Could not find Stremio on the TV",
     accCurrent_tv: "In use", accRelogin_tv: "Log in again", accSwitching_tv: "Switching account…",
@@ -404,6 +408,8 @@ window.addEventListener("online", () => { fails = 0; check(); });
 window.addEventListener("focus", check);
 setInterval(check, 3000);
 
+$("tvUpdateBtn").addEventListener("click", () => send({ c: "update" }));
+
 let pcUpdated = false;
 function setUpdated(on) {
   pcUpdated = on;
@@ -478,6 +484,9 @@ function render() {
   const on = connected();
   $("profile").textContent = !on ? "" : s ? s.email || (TV ? T("login") : "Stremio") : TV ? "TV" : T("stremioClosed");
   renderAccounts();
+  const update = on && /^[\d.]{1,20}$/.test(st.update || "") ? st.update : "";
+  $("tvUpdate").hidden = !update;
+  if (update) $("tvUpdateText").textContent = T("updateText", { ver: update });
   $("closedView").hidden = !on || !!s || denied;
   $("mainView").hidden = !on || !s || denied;
   $("tabs").hidden = !on || !s || denied;

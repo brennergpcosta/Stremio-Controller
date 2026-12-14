@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
@@ -41,6 +42,10 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.overlayButton).setOnClickListener {
             open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         }
+        findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
+        findViewById<Button>(R.id.updateButton).setOnClickListener {
+            if (!Updater.install(this)) Toast.makeText(this, R.string.update_failed, Toast.LENGTH_LONG).show()
+        }
         findViewById<Button>(R.id.newQrButton).setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle(R.string.new_qr)
@@ -53,12 +58,15 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        visible = true
+        Updater.check(every = 10 * 60_000L)
         Core.rebind(this)
         handler.post(update)
     }
 
     override fun onPause() {
         super.onPause()
+        visible = false
         handler.removeCallbacks(update)
     }
 
@@ -80,6 +88,12 @@ class MainActivity : Activity() {
         }
         findViewById<TextView>(R.id.address).text =
             if (ip == null) getString(R.string.no_network) else "http://$ip:${Core.PORT}"
+
+        findViewById<Button>(R.id.updateButton).run {
+            val ready = Updater.ready
+            visibility = if (ready == null) View.GONE else View.VISIBLE
+            if (ready != null) text = getString(R.string.update, ready.version)
+        }
 
         val notif = Core.listenerEnabled(this)
         permission(R.id.notifState, R.id.notifButton, notif)
@@ -108,5 +122,10 @@ class MainActivity : Activity() {
         val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 720, 720, hints)
         val px = IntArray(m.width * m.height) { if (m[it % m.width, it / m.width]) Color.BLACK else Color.WHITE }
         return Bitmap.createBitmap(px, m.width, m.height, Bitmap.Config.ARGB_8888)
+    }
+
+    companion object {
+        var visible = false
+            private set
     }
 }

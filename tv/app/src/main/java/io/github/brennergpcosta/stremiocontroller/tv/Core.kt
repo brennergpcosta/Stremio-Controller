@@ -40,8 +40,10 @@ object Core {
             onCommand = { peer, c -> main.post { command(peer, c) } },
             onPeer = { main.post { tick() } },
         ).also { it.start() }
+        Updater.start(app) { main.post { push() } }
         main.post(object : Runnable {
             override fun run() {
+                Updater.check()
                 if (server?.hasPeers == true) {
                     tick()
                     remote.tick()
@@ -69,7 +71,8 @@ object Core {
             JSONObject().put("t", "state").put("ver", BuildConfig.VERSION_NAME)
                 .put("stremio", stremio)
                 .put("player", watcher.player() ?: JSONObject.NULL)
-                .put("accounts", JSONArray()),
+                .put("accounts", JSONArray())
+                .put("update", Updater.ready?.version ?: ""),
         )
     }
 
@@ -78,6 +81,7 @@ object Core {
         when (c.optString("c")) {
             "hello" -> tick()
             "popts" -> sendOptions(peer)
+            "update" -> update(peer)
             "toggle", "skip", "seek", "volume", "pset" -> {
                 if (!watcher.command(c)) {
                     peer.send(JSONObject().put("t", "toast").put("key", "nothingPlaying"))
@@ -89,6 +93,17 @@ object Core {
                 }, 250)
             }
         }
+    }
+
+    /** Pedido pelo celular: abre o instalador na TV, onde a pessoa confirma. */
+    private fun update(peer: LanServer.Peer) {
+        val key = when {
+            // Fora da tela, o Android só deixa abrir alguma coisa com essa permissão
+            !MainActivity.visible && !Settings.canDrawOverlays(app) -> "needOverlay"
+            Updater.install(app) -> "updateOnTv"
+            else -> "updateFailed"
+        }
+        peer.send(JSONObject().put("t", "toast").put("key", key))
     }
 
     private fun sendOptions(peer: LanServer.Peer) =

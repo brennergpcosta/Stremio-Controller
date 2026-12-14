@@ -17,5 +17,8 @@
     <string name="status_playing">Stremio is playing</string>
     <string name="status_paused">Stremio is paused</string>
     <string name="status_idle">Ready. Nothing is playing in Stremio</string>
+    <string name="version">Version %s</string>
+    <string name="update">Update to %s</string>
+    <string name="update_failed">Could not open the Android installer</string>
     <string name="status_port">Another app is using port 47800 on this TV</string>
 </resources>

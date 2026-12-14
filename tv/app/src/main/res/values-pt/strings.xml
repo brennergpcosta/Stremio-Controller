@@ -16,5 +16,8 @@
     <string name="status_playing">O Stremio está tocando</string>
     <string name="status_paused">O Stremio está pausado</string>
     <string name="status_idle">Pronto. Nada tocando no Stremio</string>
+    <string name="version">Versão %s</string>
+    <string name="update">Atualizar para a %s</string>
+    <string name="update_failed">Não consegui abrir o instalador do Android</string>
     <string name="status_port">Outro app está usando a porta 47800 nesta TV</string>
 </resources>
