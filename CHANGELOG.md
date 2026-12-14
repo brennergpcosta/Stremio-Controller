@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.0 - 2026-12-14
+
+- TV com a tela apagada (desligada pelo controle remoto, em espera): tocar ou abrir um vídeo pelo celular acende a TV, traz o Stremio para a frente e começa a tocar. Antes, o play voltava sozinho para pausado. Precisa da permissão "Sobrepor a outros apps", a mesma que já serve para abrir filmes pelo celular.
+- O celular mostra "Acordando a TV…" enquanto espera (tocar no botão de novo cancela) e avisa se a TV não acender.
+- "Não achei a TV" agora lembra que uma TV desligada há muito tempo pode sair da rede: aí é preciso ligar pelo controle remoto.
+- No PC, nada muda nesta versão.
+
 ## 1.10.0 - 2026-12-14
 
 - "Procurar atualizações" no menu do ícone perto do relógio (botão direito): procura na hora se tem versão nova e, se tiver, baixa, troca e reinicia sozinho. Uma notificação discreta do Windows conta o resultado: já está na versão mais nova, atualizado para a versão nova, ou que não deu para procurar agora.
