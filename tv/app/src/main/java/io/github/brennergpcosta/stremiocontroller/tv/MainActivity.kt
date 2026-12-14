@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
@@ -25,6 +26,7 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private var shownLink: String? = null
+    private var offSince = 0L
     private val update = object : Runnable {
         override fun run() {
             render()
@@ -99,14 +101,26 @@ class MainActivity : Activity() {
         permission(R.id.notifState, R.id.notifButton, notif)
         permission(R.id.overlayState, R.id.overlayButton, Settings.canDrawOverlays(this))
 
+        // Permissão ligada, mas o Android não conectou: o normal é levar um instante. Se passar disso, avisa o
+        // que fazer, porque sem a conexão a TV fecha o app logo depois de ele sair da tela.
+        val now = SystemClock.elapsedRealtime()
+        if (!notif || ListenerService.connected) offSince = 0 else if (offSince == 0L) offSince = now
+        val waiting = offSince != 0L
+        val stuck = waiting && now - offSince > 6000
+
         val status = when {
             Core.serverError != null -> R.string.status_port
             !notif -> R.string.status_permission
+            stuck -> R.string.status_stuck
+            waiting -> R.string.status_waiting
             Core.stremioPlaying -> R.string.status_playing
             Core.stremioActive -> R.string.status_paused
             else -> R.string.status_idle
         }
-        findViewById<TextView>(R.id.status).setText(status)
+        findViewById<TextView>(R.id.status).run {
+            setText(status)
+            setTextColor(getColor(if (stuck || !notif || Core.serverError != null) R.color.warn else R.color.text))
+        }
     }
 
     private fun permission(stateId: Int, buttonId: Int, on: Boolean) {

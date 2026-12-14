@@ -13,6 +13,8 @@
     <string name="no_network">A TV não está em uma rede</string>
     <string name="no_settings">Esta TV não tem essa tela de configurações</string>
     <string name="status_permission">Ligue o Acesso a notificações para controlar o Stremio</string>
+    <string name="status_waiting">Conectando ao Android…</string>
+    <string name="status_stuck">A TV não ligou o controle. Desligue e ligue de novo o Acesso a notificações. Se não resolver, reinicie a TV e abra este app.</string>
     <string name="status_playing">O Stremio está tocando</string>
     <string name="status_paused">O Stremio está pausado</string>
     <string name="status_idle">Pronto. Nada tocando no Stremio</string>

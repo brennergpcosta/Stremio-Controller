@@ -14,6 +14,8 @@
     <string name="no_network">The TV is not on a network</string>
     <string name="no_settings">This TV does not have that settings screen</string>
     <string name="status_permission">Turn on Notification access to control Stremio</string>
+    <string name="status_waiting">Connecting to Android…</string>
+    <string name="status_stuck">The TV has not connected the remote. Turn Notification access off and on again. If that does not help, restart the TV and open this app.</string>
     <string name="status_playing">Stremio is playing</string>
     <string name="status_paused">Stremio is paused</string>
     <string name="status_idle">Ready. Nothing is playing in Stremio</string>
