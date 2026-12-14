@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 - 2026-12-14
+
+- "Procurar atualizações" no menu do ícone perto do relógio (botão direito): procura na hora se tem versão nova e, se tiver, baixa, troca e reinicia sozinho. Uma notificação discreta do Windows conta o resultado: já está na versão mais nova, atualizado para a versão nova, ou que não deu para procurar agora.
+- Como a página do celular vem dentro do programa do PC, ela atualiza junto.
+
 ## 1.9.0 - 2026-12-14
 
 - Visual novo, "Cartaz", na página do celular (PC e TV) e no leitor de QR code: cartazes com letras grandes e a capa do título por cima, cores próprias e animações.
