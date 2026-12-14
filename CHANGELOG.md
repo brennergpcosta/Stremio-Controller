@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.0 - 2026-12-14
+
+- Visual novo, "Cartaz", na página do celular (PC e TV) e no leitor de QR code: cartazes com letras grandes e a capa do título por cima, cores próprias e animações.
+- Barra de baixo sempre à mão: o que está tocando, o botão redondo de tocar e pausar (o anel em volta mostra quanto do vídeo já foi), o botão PC/TV e a conta. Um aviso pequeno logo acima dela conta o que o app acabou de fazer (abrindo, pausado, volume, avançou 10 segundos…).
+- As fontes de um episódio abrem embaixo dele, com as primeiras e "Ver mais"; a bolinha gira até o vídeo abrir e o controle aparece sozinho.
+- Controle em tela cheia, na cor do título: tempo grande, ±10 s, volume e as opções em botões (legendas, áudio, tela cheia, velocidade, próximo, HDR e player externo no PC; legendas, áudio e player na TV).
+- Biblioteca com filtro de filmes e séries e ordem por recentes ou de A a Z. Buscar mostra as buscas recentes (guardadas só no celular) e separa séries e filmes.
+- "Onde assistir": PC, TV e contas do Stremio numa tela só. O "voltar" do celular fecha a tela de cima.
+- Telas novas para parear, QR code trocado, Stremio fechado (abrir com uma das contas) e PC não encontrado (mostra quando tenta de novo e tem "Tentar agora").
+- Conserto: depois de trocar de conta, o celular não mostra mais o histórico da conta anterior.
+- Na TV, o visual novo chega com a atualização do app da TV.
+
 ## 1.8.0 - 2026-12-14
 
 - Áudio, legenda e player do Stremio da TV pelo celular: três botões novos na aba Controle, com as mesmas opções que o Stremio mostra na TV (idioma e faixa do áudio, idioma e variante da legenda, player). Funcionam logo depois do play, sem tocar no controle remoto. A cada troca o vídeo pausa, o menu aparece na TV por um instante e fecha sozinho. Para usar, ligue **Acessibilidade** na tela do app da TV; precisa do Android 12 ou mais novo na TV. Atraso e tamanho da legenda continuam só no controle remoto.
