@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import org.json.JSONArray
@@ -209,6 +210,8 @@ class Remote(
             return
         }
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(t.link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // Sem isto, repetir o primeiro vídeo desde que o Stremio abriu só o traz para a frente, sem trocar o que toca
+        if (Build.VERSION.SDK_INT >= 29) intent.identifier = System.currentTimeMillis().toString()
         // O Stremio da loja; se a TV só tem outra versão dele, a que abrir o link
         val official = Intent(intent).setPackage(STREMIO)
         try {
