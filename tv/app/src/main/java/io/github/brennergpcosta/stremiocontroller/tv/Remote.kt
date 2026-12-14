@@ -20,6 +20,7 @@ class Remote(
     private val app: Context,
     private val broadcast: (JSONObject) -> Unit,
     private val onAccount: () -> Unit,
+    private val wakeTv: () -> Boolean,
 ) {
     private val pool = Executors.newCachedThreadPool { r -> Thread(r, "remote").apply { isDaemon = true } }
     private val accounts = Accounts(app)
@@ -213,6 +214,14 @@ class Remote(
         val t = target
         if (t == null) {
             peer.send(toast("playFailed", JSONObject().put("error", error)))
+            return
+        }
+        open(peer, t)
+    }
+
+    private fun open(peer: LanServer.Peer, t: Browser.Target) {
+        if (!wakeTv()) {
+            peer.send(toast("wakeFailed"))
             return
         }
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(t.link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
