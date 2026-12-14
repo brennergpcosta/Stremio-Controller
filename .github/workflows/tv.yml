@@ -1,10 +1,10 @@
 name: App da TV
 
-# Nos branches tv-*: testa e compila o APK (fica nos artefatos). A cada tag vX.Y.Z: compila, assina
+# Nos branches tv-* e claude/*: testa e compila o APK (fica nos artefatos). A cada tag vX.Y.Z: compila, assina
 # com a chave fixa e anexa o APK (e o .sha256) à mesma release do programa do PC.
 on:
   push:
-    branches: ["tv-*"]
+    branches: ["tv-*", "claude/**"]
     tags: ["v*"]
 
 permissions:
@@ -27,8 +27,12 @@ jobs:
 
       - name: Versão
         id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; else v="0.0.0-dev"; fi
+          # Teste: o número da última release, para o Android deixar instalar por cima dela
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"
+          else v="$(gh release view --json tagName -q .tagName | sed 's/^v//')-dev"; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
       - name: Chave de assinatura

@@ -45,4 +45,24 @@ object Pairing {
         }
         return out.toString()
     }
+
+    fun unbase64(text: String): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        var bits = 0
+        var n = 0
+        for (c in text) {
+            val v = ABC.indexOf(c)
+            if (v < 0) continue // "=" e quebras de linha
+            bits = bits shl 6 or v
+            n += 6
+            if (n >= 8) {
+                n -= 8
+                out.write(bits shr n)
+                bits = bits and ((1 shl n) - 1)
+            }
+        }
+        return out.toByteArray()
+    }
+
+    private const val ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 }

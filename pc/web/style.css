@@ -274,6 +274,7 @@ button.profile::after { content: " ▾"; font-size: 10px; color: var(--text-3); 
 .acc-bad { font-size: 12.5px; color: var(--warn); }
 .acc-x { flex: none; border: 0; background: var(--surface-2); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; color: var(--text-2); }
 .acc-add { width: 100%; margin-top: 8px; }
+.login-link { display: block; text-align: center; text-decoration: none; }
 .acc-hint { font-size: 12.5px; color: var(--text-3); text-align: center; margin: 10px 4px 0; }
 
 /* Velocidade como no player do Stremio */
@@ -297,5 +298,4 @@ button.profile::after { content: " ▾"; font-size: 10px; color: var(--text-3); 
 
 /* Servida pelo app da TV: só o que a TV aceita */
 .tv .pc-only { display: none !important; }
-.tv button.profile::after { content: none; }
 .tv .vol-num { width: 62px; white-space: nowrap; }

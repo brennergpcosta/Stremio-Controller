@@ -58,9 +58,26 @@ const OWN = {
     accInvalid: "A sessão dessa conta não vale mais: entre de novo no Stremio, no PC",
     accSwitchFailed: "Não deu para trocar: {{error}}", accAddHint: "Entre com a outra conta no Stremio, no PC. Ela fica salva aqui sozinha.",
     accForget: "Esquecer", accForgetAsk: "Esquecer {{name}} neste PC?", accNone: "Nenhuma conta salva ainda",
-    // App da TV: os textos acima que falam do PC, e os que no PC vêm do Stremio
-    PLAYBACK_SPEED: "Velocidade", pcNotFound_tv: "TV não encontrada", playingOnPc_tv: "Tocando na TV",
-    pickSomething_tv: "Toque algo no Stremio da TV",
+    // App da TV: os textos que no PC vêm do Stremio (os mesmos do Stremio em português do Brasil)
+    PLAYBACK_SPEED: "Velocidade", Board: "Painel", Library: "Biblioteca", SEARCH: "Buscar", STREMIO_TV_REMOTE: "Remoto",
+    BOARD_CONTINUE_WATCHING: "Continuar assistindo", BOARD_CONTINUE_WATCHING_EMPTY: "Continuar assistindo está vazio!",
+    LIBRARY_EMPTY: "Biblioteca vazia", SEARCH_NO_RESULTS: "Nenhum resultado encontrado", TYPE_movie: "Filmes", TYPE_series: "Séries",
+    TYPE_channel: "Canais", TYPE_tv: "Canais de TV", CATALOG_com_linvo_cinemeta_top: "Populares",
+    CATALOG_com_linvo_cinemeta_year: "Novidades", CATALOG_com_linvo_cinemeta_imdbRating: "Em destaque",
+    WATCHED: "Visto", UPCOMING: "Próximos", SEASON_NUMBER: "Temporada {{season}}", SEASONS: "Temporadas", EPISODE: "Episódio",
+    LIBRARY_RESUME: "Retomar", BACK: "Voltar", NO_STREAMS_FROM_ADDONS: "Nenhum addon forneceu streams.", BUTTON_SEE_ALL: "Ver tudo",
+    ALL_ADDONS: "Todos", kind_movie: "Filme", kind_series: "Série",
+    // … e os textos acima que falam do PC
+    pcNotFound_tv: "TV não encontrada", playingOnPc_tv: "Tocando na TV", openingOnPc_tv: "Abrindo na TV…",
+    login: "Entrar no Stremio", loginTitle: "Entre na sua conta do Stremio",
+    loginText: "Para ver seus addons, sua biblioteca e o Continuar assistindo aqui, entre com a mesma conta que está no Stremio da TV. A senha é digitada só no site do Stremio, no celular.",
+    loginOpenText: "O site do Stremio abre no celular. Entre com a sua conta e confirme o código. Depois volte para esta página.",
+    loginCode: "Código: {{code}}", loginExpired: "O código venceu. Tente de novo.", loginFailed: "Não deu para entrar: {{error}}",
+    needOverlay: "Na TV, abra o Stremio Controller TV e ligue \"Sobrepor a outros apps\"",
+    openedDetail: "O Stremio não toca essa fonte direto: abri a página do título na TV", noStremio: "Não achei o Stremio na TV",
+    accCurrent_tv: "Em uso", accRelogin_tv: "Entre de novo", accSwitching_tv: "Trocando de conta…",
+    accHint_tv: "As contas ficam salvas só na TV, criptografadas. Trocar aqui não troca a conta do Stremio da TV: use a mesma nos dois.",
+    accInvalid_tv: "A sessão dessa conta não vale mais: entre de novo", accForgetAsk_tv: "Sair de {{name}} nesta TV?",
     pairTitle_tv: "Parear com a TV",
     pairText_tv: "Na TV, abra o Stremio Controller TV e leia o QR code com a câmera do celular.",
     deniedTitle_tv: "QR code trocado na TV",
@@ -97,8 +114,24 @@ const OWN = {
     accInvalid: "This account's session is no longer valid: log in again in Stremio, on the PC",
     accSwitchFailed: "Could not switch: {{error}}", accAddHint: "Log in with the other account in Stremio, on the PC. It is saved here automatically.",
     accForget: "Forget", accForgetAsk: "Forget {{name}} on this PC?", accNone: "No saved accounts yet",
-    PLAYBACK_SPEED: "Playback speed", pcNotFound_tv: "TV not found", playingOnPc_tv: "Playing on the TV",
-    pickSomething_tv: "Play something in Stremio on the TV",
+    PLAYBACK_SPEED: "Playback speed", Board: "Board", Library: "Library", SEARCH: "search", STREMIO_TV_REMOTE: "Remote",
+    BOARD_CONTINUE_WATCHING: "Continue watching", BOARD_CONTINUE_WATCHING_EMPTY: "Empty Continue Watching",
+    LIBRARY_EMPTY: "Empty Library", SEARCH_NO_RESULTS: "No results were found", TYPE_movie: "Movie", TYPE_series: "Series",
+    TYPE_channel: "Channel", TYPE_tv: "TV channel", CATALOG_com_linvo_cinemeta_top: "Popular",
+    CATALOG_com_linvo_cinemeta_year: "New", CATALOG_com_linvo_cinemeta_imdbRating: "Featured",
+    WATCHED: "Watched", UPCOMING: "Upcoming", SEASON_NUMBER: "Season {{season}}", SEASONS: "Seasons", EPISODE: "Episode",
+    LIBRARY_RESUME: "Resume", BACK: "Back", NO_STREAMS_FROM_ADDONS: "No addons were able to provide streams.", BUTTON_SEE_ALL: "See All",
+    ALL_ADDONS: "All", kind_movie: "Movie", kind_series: "Series",
+    pcNotFound_tv: "TV not found", playingOnPc_tv: "Playing on the TV", openingOnPc_tv: "Opening on the TV…",
+    login: "Log in to Stremio", loginTitle: "Log in to your Stremio account",
+    loginText: "To see your addons, library and Continue watching here, log in with the same account used in Stremio on the TV. You type the password only on the Stremio website, on your phone.",
+    loginOpenText: "The Stremio website opens on your phone. Log in and confirm the code. Then come back to this page.",
+    loginCode: "Code: {{code}}", loginExpired: "The code expired. Try again.", loginFailed: "Could not log in: {{error}}",
+    needOverlay: "On the TV, open Stremio Controller TV and turn on \"Display over other apps\"",
+    openedDetail: "Stremio can't play this source directly: I opened the title page on the TV", noStremio: "Could not find Stremio on the TV",
+    accCurrent_tv: "In use", accRelogin_tv: "Log in again", accSwitching_tv: "Switching account…",
+    accHint_tv: "Accounts are saved only on the TV, encrypted. Switching here does not switch the account in Stremio on the TV: use the same one in both.",
+    accInvalid_tv: "This account's session is no longer valid: log in again", accForgetAsk_tv: "Log out of {{name}} on this TV?",
     pairTitle_tv: "Pair with the TV",
     pairText_tv: "On the TV, open Stremio Controller TV and scan the QR code with the phone camera.",
     deniedTitle_tv: "QR code changed on the TV",
@@ -371,7 +404,12 @@ function onMessage(m) {
       showVersion(m.ver);
       // O programa do PC foi atualizado: a página também (vem dele), então recarrega
       if (/^\d/.test(PAGE_VER) && m.ver && m.ver !== PAGE_VER) { location.reload(); return; }
-      if (!!m.stremio !== hadStremio || m.stremio?.profile !== oldProfile) { loaded.clear(); if (m.stremio) showTab(tab); }
+      if (!!m.stremio !== hadStremio || m.stremio?.profile !== oldProfile) {
+        loaded.clear();
+        if (hadStremio && m.stremio) clearLists(); // outra conta: nada da anterior fica na tela
+        if (m.stremio) showTab(tab);
+        if (TV && loginFrom !== null && m.stremio?.login && m.stremio.profile !== loginFrom) $("loginSheet").close();
+      }
       render();
       return;
     }
@@ -381,6 +419,7 @@ function onMessage(m) {
     case "hdr": onHdr(m.data); return;
     case "xplayer": onXplayer(m.data); return;
     case "accounts": renderAccountsSheet(m.list); return;
+    case "login": onLogin(m); return;
     case "catalog": onCatalog(m); return;
     case "meta": onMeta(m); return;
     case "streams": onStreams(m); return;
@@ -400,7 +439,7 @@ function showVersion(ver) {
 function render() {
   const s = st.stremio;
   const on = connected();
-  $("profile").textContent = !on ? "" : TV ? "TV" : s ? s.email || "Stremio" : T("stremioClosed");
+  $("profile").textContent = !on ? "" : s ? s.email || (TV ? T("login") : "Stremio") : TV ? "TV" : T("stremioClosed");
   renderAccounts();
   $("closedView").hidden = !on || !!s || denied;
   $("mainView").hidden = !on || !s || denied;
@@ -483,12 +522,13 @@ function tickTime() {
 // Abas e listas
 // ---------------------------------------------------------------------------------------------
 function showTab(name) {
-  if (TV) name = "ctl"; // navegar pelos catálogos ainda é só no PC
   tab = name;
   for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === name);
-  for (const k of ["home", "all", "lib", "search", "ctl"]) $(`pane-${k}`).hidden = k !== name;
+  const login = needLogin();
+  $("loginView").hidden = !login;
+  for (const k of ["home", "all", "lib", "search", "ctl"]) $(`pane-${k}`).hidden = k !== name || login;
   renderPlayer();
-  if (!st.stremio || !connected()) return;
+  if (!st.stremio || !connected() || login) return;
   if (name === "home" && !loaded.has("home")) {
     loaded.add("home");
     if (!$("homeRows").children.length) $("homeRows").replaceChildren(spinner());
@@ -505,6 +545,17 @@ function showTab(name) {
     send({ c: "popts" });
     if (!TV) { send({ c: "hdr" }); send({ c: "xplayer" }); }
   }
+}
+// Na TV, os catálogos precisam da conta do Stremio; o controle não
+const needLogin = () => TV && !!st.stremio && !st.stremio.login && tab !== "ctl";
+function clearLists() {
+  cwItems = [];
+  cwLoaded = false;
+  boardSections = null;
+  lastQuery = "";
+  $("searchInput").value = "";
+  for (const id of ["homeRows", "grid-lib", "grid-search"]) $(id).replaceChildren();
+  if (tab === "all") showTab("home");
 }
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-tab]");
@@ -570,6 +621,7 @@ function onList(m) {
   const grid = $(`grid-${m.which}`);
   if (!grid) return;
   const items = m.items || [];
+  if (TV && m.which === "search") for (const it of items) it.info = [T(`kind_${it.type}`), it.info].filter(Boolean).join(" · ");
   if (m.error && !items.length) { grid.replaceChildren(emptyEl(`${T("loadError")}: ${m.error}`)); return; }
   if (!items.length) {
     grid.replaceChildren(emptyEl(T(m.which === "search" ? "SEARCH_NO_RESULTS" : m.which === "cw" ? "BOARD_CONTINUE_WATCHING_EMPTY" : "LIBRARY_EMPTY")));
@@ -626,6 +678,11 @@ function renderHome() {
 
 function onBoard(m) {
   boardSections = Array.isArray(m.sections) ? m.sections : [];
+  // A TV manda as partes do título; o PC já manda pronto, traduzido pelo Stremio
+  const tr = (key, name) => { const s = T(key); return s === key ? cap(name) : s; };
+  const id = (s) => String(s).replace(/[^\w]/g, "_");
+  for (const s of boardSections) s.title ??= `${tr(`CATALOG_${id(s.addon)}_${id(s.catalog)}`, s.name)} - ${tr(`TYPE_${s.type}`, s.type)}`;
+  if (m.error && !boardSections.length) toast(`${T("loadError")}: ${m.error}`);
   renderHome();
 }
 
@@ -1419,8 +1476,9 @@ function renderAccountsSheet(list) {
       if (confirm(T("accForgetAsk", { name: acc.email }))) send({ c: "accForget", id: acc.id });
     });
     b.append(av, txt);
-    if (!acc.current) b.append(x);
+    if (!acc.current || TV) b.append(x);
     b.addEventListener("click", () => {
+      if (TV && acc.invalid) { send({ c: "accAdd" }); return; }
       if (acc.current) return;
       if (send({ c: "accSwitch", id: acc.id })) $("accSheet").close();
     });
@@ -1430,12 +1488,33 @@ function renderAccountsSheet(list) {
 }
 
 $("profile").addEventListener("click", () => {
-  if (TV || !connected() || !st.stremio) return;
+  if (!connected() || !st.stremio) return;
   $("accBody").replaceChildren(spinner());
   if (!$("accSheet").open) $("accSheet").showModal();
   send({ c: "accounts" });
 });
 $("accAdd").addEventListener("click", () => { if (send({ c: "accAdd" })) $("accSheet").close(); });
+
+// Entrar na conta pela TV: a TV pede um código ao Stremio e o celular abre o site dele para confirmar.
+// A senha nunca passa por esta página.
+let loginFrom = null; // conta em uso quando o login começou
+$("loginBtn").addEventListener("click", () => send({ c: "accAdd" }));
+function onLogin(m) {
+  const sheet = $("loginSheet");
+  if (m.done || m.expired) {
+    if (sheet.open) sheet.close();
+    if (m.expired) toast(T("loginExpired"));
+    return;
+  }
+  if (!/^https:\/\/link\.stremio\.com\/\w+$/.test(m.url || "")) return;
+  loginFrom = st.stremio?.profile ?? "";
+  $("loginLink").href = m.url;
+  $("loginCode").textContent = T("loginCode", { code: m.code });
+  if ($("accSheet").open) $("accSheet").close();
+  if (!sheet.open) sheet.showModal();
+}
+$("loginSheet").addEventListener("click", (e) => { if (e.target === $("loginSheet")) $("loginSheet").close(); });
+$("loginSheet").addEventListener("close", () => { loginFrom = null; });
 $("accSheet").addEventListener("click", (e) => { if (e.target === $("accSheet")) $("accSheet").close(); });
 
 // ---------------------------------------------------------------------------------------------

@@ -19,6 +19,7 @@ object Core {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var app: Context
     private lateinit var watcher: StremioWatcher
+    private lateinit var remote: Remote
     private var server: LanServer? = null
 
     val serverError get() = server?.error
@@ -30,6 +31,7 @@ object Core {
         if (server != null) return
         app = context.applicationContext
         watcher = StremioWatcher(app, listener(app), main) { push() }
+        remote = Remote(app, { server?.broadcast(it) }, { main.post { push() } })
         server = LanServer(
             port = PORT,
             key = { key(app) },
@@ -40,7 +42,10 @@ object Core {
         ).also { it.start() }
         main.post(object : Runnable {
             override fun run() {
-                if (server?.hasPeers == true) tick()
+                if (server?.hasPeers == true) {
+                    tick()
+                    remote.tick()
+                }
                 main.postDelayed(this, 1000)
             }
         })
@@ -59,7 +64,7 @@ object Core {
         val s = server ?: return
         if (!s.hasPeers) return
         // Sem a permissão não dá para ver o Stremio: a página avisa o que falta
-        val stremio = if (listenerEnabled(app)) JSONObject().put("profile", "tv").put("email", "") else JSONObject.NULL
+        val stremio = if (listenerEnabled(app)) remote.profile() else JSONObject.NULL
         s.broadcast(
             JSONObject().put("t", "state").put("ver", BuildConfig.VERSION_NAME)
                 .put("stremio", stremio)
@@ -69,6 +74,7 @@ object Core {
     }
 
     private fun command(peer: LanServer.Peer, c: JSONObject) {
+        if (remote.command(peer, c)) return
         when (c.optString("c")) {
             "hello" -> tick()
             "popts" -> sendOptions(peer)

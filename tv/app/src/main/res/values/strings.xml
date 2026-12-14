@@ -4,7 +4,7 @@
     <string name="notif_title">Notification access</string>
     <string name="notif_text">Lets the app see and control what Stremio is playing. It does not read your notifications. Press the button and turn on “Stremio Controller TV”.</string>
     <string name="overlay_title">Display over other apps</string>
-    <string name="overlay_text">Optional for now. It will let your phone open movies in Stremio. Press the button and turn on “Stremio Controller TV”: it is far down the list.</string>
+    <string name="overlay_text">Lets your phone open movies and series in Stremio. Press the button and turn on “Stremio Controller TV”: it is far down the list.</string>
     <string name="perm_on">On</string>
     <string name="perm_off">Off</string>
     <string name="perm_enable">Turn on</string>

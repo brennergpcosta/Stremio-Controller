@@ -3,7 +3,7 @@
     <string name="notif_title">Acesso a notificações</string>
     <string name="notif_text">Deixa o app ver e controlar o que o Stremio está tocando. Ele não lê suas notificações. Aperte o botão e ligue “Stremio Controller TV”.</string>
     <string name="overlay_title">Sobrepor a outros apps</string>
-    <string name="overlay_text">Opcional por enquanto. Vai deixar o celular abrir filmes no Stremio. Aperte o botão e ligue “Stremio Controller TV”: ele fica mais para o fim da lista.</string>
+    <string name="overlay_text">Deixa o celular abrir filmes e séries no Stremio. Aperte o botão e ligue “Stremio Controller TV”: ele fica mais para o fim da lista.</string>
     <string name="perm_on">Ligado</string>
     <string name="perm_off">Desligado</string>
     <string name="perm_enable">Ligar</string>
