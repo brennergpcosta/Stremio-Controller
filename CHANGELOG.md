@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 - 2026-12-14
+
+- Áudio, legenda e player do Stremio da TV pelo celular: três botões novos na aba Controle, com as mesmas opções que o Stremio mostra na TV (idioma e faixa do áudio, idioma e variante da legenda, player). Funcionam logo depois do play, sem tocar no controle remoto. A cada troca o vídeo pausa, o menu aparece na TV por um instante e fecha sozinho. Para usar, ligue **Acessibilidade** na tela do app da TV; precisa do Android 12 ou mais novo na TV. Atraso e tamanho da legenda continuam só no controle remoto.
+- Trocar de player pelo celular mantém o ponto do vídeo, a velocidade e a pausa.
+- Play pelo celular traz o Stremio de volta para a tela da TV quando ele está tocando ou pausado por trás de outro app.
+- O celular avisa da versão nova do app da TV até 15 minutos depois de ela sair; antes, podia levar horas.
+- Conserto: escolher no celular um vídeo que já tinha sido aberto antes às vezes não fazia nada na TV.
+- Conserto: com os players MPV e VLC, o tempo no celular voltava ao ponto antigo alguns segundos depois de pular.
+- No PC, nada muda nesta versão.
+
 ## 1.7.0 - 2026-12-14
 
 - Escolher o que assistir na TV pelo celular: Board, Continuar assistindo, Biblioteca, Busca, episódios e fontes com filtro por addon, como já era no PC. Tocar em uma fonte abre o player do próprio Stremio da TV.
