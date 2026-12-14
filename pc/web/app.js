@@ -57,7 +57,13 @@ const OWN = {
     accSwitchFailed: "Não deu para trocar: {{error}}", accAddHint: "Entre com a outra conta no Stremio, no PC. Ela fica salva aqui sozinha.",
     devices: "Aparelhos",
     devHint: "Para adicionar, leia o QR code do outro aparelho. A lista fica salva só neste celular.",
-    devOpenAnyway: "{{name}} não respondeu. Abrir mesmo assim?", devForgetAsk: "Tirar {{name}} da lista deste celular?",
+    devOff_PC: "Sem resposta", devOff_TV: "Desligada ou fora da rede",
+    devClosedApp_PC: "Ligado, com o Stremio Controller fechado", devClosedApp_TV: "Ligada, com o app fechado",
+    devAskOff_PC: "{{name}} não respondeu. Confira se está ligado, com o Stremio Controller aberto e na mesma rede do celular. Não precisa ler o QR code de novo.\n\nAbrir mesmo assim?",
+    devAskOff_TV: "{{name}} não respondeu. Depois de muito tempo apagada, a TV se desliga de verdade e sai da rede: ligue pelo controle remoto. Não precisa ler o QR code de novo.\n\nAbrir mesmo assim?",
+    devAskClosed_PC: "O Stremio Controller está fechado no PC. Abra ele lá e tente de novo. Não precisa ler o QR code de novo.\n\nAbrir mesmo assim?",
+    devAskClosed_TV: "O app da TV está fechado. Na TV, abra o Stremio Controller TV e espere alguns segundos. Não precisa ler o QR code de novo.\n\nAbrir mesmo assim?",
+    devForgetAsk: "Tirar {{name}} da lista deste celular?",
     accForget: "Esquecer", accForgetAsk: "Esquecer {{name}} neste PC?", accNone: "Nenhuma conta salva ainda",
     // App da TV: os textos que no PC vêm do Stremio (os mesmos do Stremio em português do Brasil)
     PLAYBACK_SPEED: "Velocidade", Board: "Painel", Library: "Biblioteca", SEARCH: "Buscar", STREMIO_TV_REMOTE: "Remoto",
@@ -111,6 +117,11 @@ const OWN = {
     pairStep1_tv: "Na TV, abra o app **Stremio Controller TV**.", pairStep2_tv: "O QR code aparece na tela dele.",
     pairHint_tv: "Só precisa fazer isso uma vez. O celular e a TV têm que estar no mesmo Wi-Fi.",
     lostTitle: "Não achei o PC", lostTitle_tv: "Não achei a TV",
+    lostTitleClosed: "O Stremio Controller está fechado no PC", lostTitleClosed_tv: "O app da TV está fechado",
+    lostTitleOff_tv: "A TV está desligada ou fora da rede",
+    lostCheck1Closed: "No PC, abra o Stremio Controller. Não precisa ler o QR code de novo.",
+    lostCheck1Closed_tv: "Na TV, abra o Stremio Controller TV e espere alguns segundos. Não precisa ler o QR code de novo.",
+    lostCheck1Off_tv: "Depois de muito tempo apagada, a TV se desliga de verdade e sai da rede. Ligue pelo controle remoto: esta página volta sozinha.",
     lostRetryIn: "Tento de novo sozinho em **{{s}}** s. Enquanto isso, confira:", lostRetrying: "Tentando de novo…",
     lostCheck1: "O PC está ligado e o Stremio Controller aberto (ícone perto do relógio).",
     lostCheck2: "O celular está no mesmo Wi-Fi do PC.", lostCheck3: "O endereço do PC não mudou. Se mudou, leia o QR code de novo.",
@@ -121,7 +132,7 @@ const OWN = {
     openWith: "Abrir com {{name}}", openSub: "Abre o Stremio no PC", openingStremio: "Abrindo o Stremio no PC…",
     whereWatch: "Onde assistir", edit: "Editar", editDone: "Pronto",
     devHereOpen: "Conectado, com o Stremio aberto", devHereClosed: "Conectado, com o Stremio fechado", devHereOpen_tv: "Conectada",
-    devHereWait: "Conectando", devOn: "Ligado. Tocar para usar", devOff: "Sem resposta", devChecking: "Procurando",
+    devHereWait: "Conectando", devOn: "Ligado. Tocar para usar", devChecking: "Procurando",
     devName: "Nome de {{name}}", devClose: "Fechar o Stremio no PC", devClose_tv: "Sair do Stremio na TV",
     devCloseAsk: "Fechar o Stremio no PC? Se tiver um vídeo tocando, ele para.", devCloseAsk_tv: "Sair do Stremio na TV? Se tiver um vídeo tocando, ele para.",
     devClosing: "Fechando o Stremio…", devClosing_tv: "Saindo do Stremio…", devClosed: "Stremio fechado no PC", devClosed_tv: "A TV saiu do Stremio",
@@ -168,7 +179,13 @@ const OWN = {
     accSwitchFailed: "Could not switch: {{error}}", accAddHint: "Log in with the other account in Stremio, on the PC. It is saved here automatically.",
     devices: "Devices",
     devHint: "To add one, scan the other device's QR code. The list is saved only on this phone.",
-    devOpenAnyway: "{{name}} did not answer. Open anyway?", devForgetAsk: "Remove {{name}} from this phone's list?",
+    devOff_PC: "No answer", devOff_TV: "Off or not on the network",
+    devClosedApp_PC: "On, but Stremio Controller is closed", devClosedApp_TV: "On, but the app is closed",
+    devAskOff_PC: "{{name}} did not answer. Check that it is on, with Stremio Controller open and on the same network as the phone. No need to scan the QR code again.\n\nOpen anyway?",
+    devAskOff_TV: "{{name}} did not answer. After a long time off, the TV shuts down for real and leaves the network: turn it on with the remote. No need to scan the QR code again.\n\nOpen anyway?",
+    devAskClosed_PC: "Stremio Controller is closed on the PC. Open it there and try again. No need to scan the QR code again.\n\nOpen anyway?",
+    devAskClosed_TV: "The TV app is closed. On the TV, open Stremio Controller TV and wait a few seconds. No need to scan the QR code again.\n\nOpen anyway?",
+    devForgetAsk: "Remove {{name}} from this phone's list?",
     accForget: "Forget", accForgetAsk: "Forget {{name}} on this PC?", accNone: "No saved accounts yet",
     PLAYBACK_SPEED: "Playback speed", Board: "Board", Library: "Library", SEARCH: "search", STREMIO_TV_REMOTE: "Remote",
     BOARD_CONTINUE_WATCHING: "Continue watching", BOARD_CONTINUE_WATCHING_EMPTY: "Empty Continue Watching",
@@ -219,6 +236,11 @@ const OWN = {
     pairStep1_tv: "On the TV, open the **Stremio Controller TV** app.", pairStep2_tv: "The QR code shows up on its screen.",
     pairHint_tv: "You only need to do this once. The phone and the TV must be on the same Wi-Fi.",
     lostTitle: "Can't find the PC", lostTitle_tv: "Can't find the TV",
+    lostTitleClosed: "Stremio Controller is closed on the PC", lostTitleClosed_tv: "The TV app is closed",
+    lostTitleOff_tv: "The TV is off or not on the network",
+    lostCheck1Closed: "On the PC, open Stremio Controller. No need to scan the QR code again.",
+    lostCheck1Closed_tv: "On the TV, open Stremio Controller TV and wait a few seconds. No need to scan the QR code again.",
+    lostCheck1Off_tv: "After a long time off, the TV shuts down for real and leaves the network. Turn it on with the remote: this page comes back by itself.",
     lostRetryIn: "Trying again by myself in **{{s}}** s. Meanwhile, check:", lostRetrying: "Trying again…",
     lostCheck1: "The PC is on and Stremio Controller is running (icon next to the clock).",
     lostCheck2: "The phone is on the same Wi-Fi as the PC.", lostCheck3: "The PC address didn't change. If it did, scan the QR code again.",
@@ -229,7 +251,7 @@ const OWN = {
     openWith: "Open with {{name}}", openSub: "Opens Stremio on the PC", openingStremio: "Opening Stremio on the PC…",
     whereWatch: "Where to watch", edit: "Edit", editDone: "Done",
     devHereOpen: "Connected, Stremio is open", devHereClosed: "Connected, Stremio is closed", devHereOpen_tv: "Connected",
-    devHereWait: "Connecting", devOn: "On. Tap to use", devOff: "No answer", devChecking: "Looking",
+    devHereWait: "Connecting", devOn: "On. Tap to use", devChecking: "Looking",
     devName: "Name of {{name}}", devClose: "Close Stremio on the PC", devClose_tv: "Exit Stremio on the TV",
     devCloseAsk: "Close Stremio on the PC? If a video is playing, it stops.", devCloseAsk_tv: "Exit Stremio on the TV? If a video is playing, it stops.",
     devClosing: "Closing Stremio…", devClosing_tv: "Exiting Stremio…", devClosed: "Stremio closed on the PC", devClosed_tv: "The TV left Stremio",
@@ -490,6 +512,7 @@ function connect() {
     setConn(fails > 3 && !pcUpdated ? "off" : "wait", pcUpdated ? "pcUpdating" : fails > 3 ? "pcNotFound" : "reconnecting");
     scheduleRetry(was);
     render();
+    if (isLost()) explainLost();
   };
 }
 
@@ -532,6 +555,28 @@ window.addEventListener("pageshow", check);
 window.addEventListener("online", () => { fails = Math.min(fails, 1); check(); });
 window.addEventListener("focus", check);
 setInterval(check, 3000);
+
+// "on", "closed" (o aparelho está ligado e recusa a conexão, porque o programa está fechado) ou "off" (ninguém
+// responde). Um PC com o programa fechado também pode dar "off": o firewall do Windows não recusa, só ignora.
+async function probe(host, ms = 2500) {
+  const t0 = performance.now();
+  try {
+    await fetch(`http://${host}/manifest.webmanifest`, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(ms) });
+    return "on";
+  } catch (err) {
+    return navigator.onLine && performance.now() - t0 < 2400 ? "closed" : "off";
+  }
+}
+
+// O motivo, na tela "Não achei o PC"
+async function explainLost() {
+  const why = isLost() ? await probe(location.host) : "on";
+  const end = { closed: "Closed", off: TV ? "Off" : "" }[why] || "";
+  for (const [id, key] of [["lostTitle", "lostTitle"], ["lostCheck1", "lostCheck1"]]) {
+    $(id).dataset.i18n = key + end;
+    $(id).textContent = T(key + end);
+  }
+}
 
 // "Não achei o PC": conta os segundos até a próxima tentativa
 function tickLost() {
@@ -2129,8 +2174,8 @@ function openTelas() {
 }
 for (const id of ["devBtn", "accBtn", "ctlDev"]) $(id).addEventListener("click", openTelas);
 
-const answers = (d) => fetch(`http://${d.h}/manifest.webmanifest`, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) })
-  .then(() => true, () => false);
+// Os textos sobre o outro aparelho: T() escolhe pelo que serve esta página
+const aboutDevice = (key, d) => T(`${key}_${d.t === "tv" ? "TV" : "PC"}`, { name: deviceLabel(d) });
 
 function renderDevices() {
   $("devEdit").textContent = T(devEditing ? "editDone" : "edit");
@@ -2167,7 +2212,7 @@ function renderDevices() {
       });
       b.append(x);
     }
-    if (!here) answers(d).then((on) => { if (b.isConnected) ds.replaceChildren(T(on ? "devOn" : "devOff") + host); });
+    if (!here) probe(d.h).then((is) => { if (b.isConnected) ds.replaceChildren((is === "on" ? T("devOn") : aboutDevice(is === "off" ? "devOff" : "devClosedApp", d)) + host); });
     if (!devEditing) b.addEventListener("click", () => {
       if (here) { closeLayer(); return; }
       ds.replaceChildren(T("devSwitching"));
@@ -2204,7 +2249,9 @@ $("devClose").addEventListener("click", () => {
 
 // Confere antes de sair desta página: com o outro desligado, o navegador só mostraria um erro
 async function openDevice(d) {
-  if (!(await answers(d)) && !confirm(T("devOpenAnyway", { name: deviceLabel(d) }))) { renderDevices(); hideToast(); return; }
+  let is = await probe(d.h);
+  if (is === "off") is = await probe(d.h, 4000); // o Wi-Fi do celular às vezes demora a acordar
+  if (is !== "on" && !confirm(aboutDevice(is === "off" ? "devAskOff" : "devAskClosed", d))) { renderDevices(); hideToast(); return; }
   location.href = `http://${d.h}/#k=${d.k}&d=${packDevices()}`;
 }
 

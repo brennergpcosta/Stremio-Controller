@@ -52,7 +52,7 @@ O app **Stremio Controller TV** deixa o celular escolher o que assistir no Strem
 
 **Áudio, legenda e player** (opcional): ligue também **Acessibilidade**. O Stremio da TV não oferece essas opções a outros apps, então o celular usa os menus dele: cada troca pausa o vídeo, abre o menu na TV por um instante, fecha e volta a tocar. Precisa do Android 12 ou mais novo na TV. Atraso e tamanho da legenda continuam só no controle remoto. O app só olha a tela do Stremio, e nada do que vê é guardado. O Stremio não informa qual opção está em uso: a marca no celular mostra a última escolha feita por ele.
 
-**TV com a tela apagada** (desligada pelo controle remoto, em espera): tocar ou abrir um vídeo pelo celular acende a TV, traz o Stremio para a frente e começa a tocar. Só não dá se a TV sair da rede (fora da tomada, por exemplo): aí o celular avisa que não achou a TV.
+**TV com a tela apagada** (desligada pelo controle remoto, em espera): tocar ou abrir um vídeo pelo celular acende a TV, traz o Stremio para a frente e começa a tocar. Só não dá se a TV sair da rede (fora da tomada, ou em suspensão profunda): aí o celular avisa, e é preciso ligar pelo controle remoto.
 
 **Som sem imagem**: depois que a TV apaga ou que você sai do Stremio e volta, os players MPV e VLC dele às vezes tocam só o som. Com a **Acessibilidade** ligada, o app percebe e recarrega o vídeo no mesmo ponto (leva uns 30 segundos); áudio e legenda podem voltar ao padrão. Sem ela, troque de player, ou saia do vídeo e abra de novo.
 
