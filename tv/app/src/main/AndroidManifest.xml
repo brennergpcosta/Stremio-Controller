@@ -48,6 +48,14 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <activity
+            android:name=".ReviveActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Nunca abre nada: ligar e desligar isto faz o Android religar os serviços do app (MenuService.rebind) -->
         <activity-alias
             android:name=".Rebind"

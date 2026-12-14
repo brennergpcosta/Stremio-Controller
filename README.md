@@ -60,7 +60,7 @@ O app **Stremio Controller TV** deixa o celular escolher o que assistir no Strem
 
 **Sair do Stremio na TV**: em Onde assistir. O vídeo para e a TV vai para a tela inicial. O Stremio continua aberto em segundo plano, porque o Android não deixa um app encerrar outro. Precisa da permissão **Sobrepor a outros apps**.
 
-**Atualização**: o app baixa a versão nova sozinho e avisa no celular e na tela dele. O Android sempre pede a confirmação na TV; no fim, escolha **Abrir**. Na primeira vez, a TV pede para permitir que o Stremio Controller TV instale apps.
+**Atualização**: o app baixa a versão nova sozinho e avisa no celular e na tela dele. O Android sempre pede a confirmação na TV; no fim, escolha **Abrir**. Se ninguém escolher, o app volta sozinho em um ou dois minutos. O pareamento continua valendo: não precisa ler o QR code de novo. Na primeira vez, a TV pede para permitir que o Stremio Controller TV instale apps.
 
 **TVs que fecham o app**: algumas (TCL, por exemplo) não deixam apps abrirem sozinhos quando a TV reinicia. Se o celular não achar a TV, abra o Stremio Controller TV uma vez e volte para o Stremio. Se a TV tiver um ajuste de início automático, deixe o app ligado nele.
 

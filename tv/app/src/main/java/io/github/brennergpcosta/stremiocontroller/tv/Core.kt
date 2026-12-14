@@ -58,8 +58,14 @@ object Core {
         ).also { it.start() }
         Updater.start(app) { main.post { push() } }
         main.post(object : Runnable {
+            private var postponed = 0L
+
             override fun run() {
                 MenuService.check(app)
+                if (postponed == 0L || SystemClock.elapsedRealtime() - postponed > Revive.EVERY) {
+                    postponed = SystemClock.elapsedRealtime()
+                    Revive.postpone(app, listenerEnabled(app))
+                }
                 // Com um celular conectado, confere mais vezes: é nele que o aviso aparece
                 Updater.check(if (server?.hasPeers == true) 15 * 60_000L else Updater.EVERY)
                 if (server?.hasPeers == true) {
