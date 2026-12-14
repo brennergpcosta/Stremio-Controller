@@ -219,7 +219,7 @@ class Remote(
         open(peer, t)
     }
 
-    private fun open(peer: LanServer.Peer, t: Browser.Target) {
+    fun open(peer: LanServer.Peer, t: Browser.Target) {
         if (!wakeTv()) {
             peer.send(toast("wakeFailed"))
             return

@@ -89,6 +89,16 @@ object Core {
         )
     }
 
+    private val nobody get() = LanServer.Peer(java.net.Socket())
+    fun debugCommand(c: JSONObject) = main.post { command(nobody, c) }
+    fun debugOpen(url: String) = remote.open(nobody, Browser.Target("stremio:///player/" + Http.enc(Browser.encodeStream(JSONObject().put("url", url))), true))
+    fun debugState(log: (String) -> Unit) = main.post {
+        watcher.refresh()
+        val p = watcher.player()
+        val s = MenuService.instance
+        log("off=${screen.off} play=${playJob != null} opening=$opening ativo=${watcher.active} tocando=${watcher.playing} tempo=${p?.optDouble("time")} acess=${s != null} stremioNaFrente=${s?.isFront("com.stremio.one")}")
+    }
+
     private fun command(peer: LanServer.Peer, c: JSONObject) {
         if (remote.command(peer, c)) return
         when (c.optString("c")) {

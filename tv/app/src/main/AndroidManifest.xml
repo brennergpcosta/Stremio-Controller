@@ -80,6 +80,11 @@
             android:grantUriPermissions="true" />
 
         <receiver
+            android:name=".DebugReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
+        <receiver
             android:name=".BootReceiver"
             android:exported="true">
             <intent-filter>
