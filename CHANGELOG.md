@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.0 - 2026-12-14
+
+- Nome nos aparelhos: em "Onde assistir", toque em **Editar** e escreva o nome que quiser ("TV da sala", "PC do escritório"). Ele aparece na lista e na barra de baixo; vazio, volta para PC ou TV. O nome fica guardado só no celular. No leitor de QR code, o lápis ao lado de cada aparelho faz o mesmo.
+- **Fechar o Stremio no PC** pelo celular, em "Onde assistir": pergunta antes e encerra o Stremio por completo. Se tiver um vídeo tocando, ele sai do vídeo antes, para o Stremio guardar onde parou.
+- **Sair do Stremio na TV**, no mesmo lugar: pausa o vídeo e volta para a tela inicial da TV. O Stremio continua aberto em segundo plano, porque o Android não deixa um app encerrar outro. Precisa da permissão "Sobrepor a outros apps", a mesma que já serve para abrir filmes pelo celular.
+
 ## 1.12.0 - 2026-12-14
 
 - Instalador do programa do PC: baixe o `StremioController-Setup.exe` da release e abra. Ele instala como um programa normal do Windows, só para o seu usuário e sem pedir senha de administrador: atalho no menu Iniciar, "Iniciar com o Windows" marcado e desinstalador em "Aplicativos instalados".
