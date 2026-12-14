@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 - 2026-12-14
+
+- Escolher o que assistir na TV pelo celular: Board, Continuar assistindo, Biblioteca, Busca, episódios e fontes com filtro por addon, como já era no PC. Tocar em uma fonte abre o player do próprio Stremio da TV.
+- Entrar na conta do Stremio sem digitar nada na TV: o celular abre o site do próprio Stremio para confirmar. A sessão fica salva só na TV, criptografada, e dá para trocar de conta ou sair pelo celular.
+- Trocar entre PC e TV na mesma página: botão **PC**/**TV** no topo. Para juntar os dois, leia o QR code do outro aparelho uma vez. O leitor de QR code do site também guarda os dois.
+- O app da TV agora baixa as versões novas sozinho e avisa no celular e na tela dele; a instalação é confirmada na TV. Quem está na 1.6.0 precisa instalar esta versão por cima à mão, uma última vez.
+- A tela do app da TV mostra a versão e avisa o que fazer quando a TV não liga o controle.
+- Para abrir filmes pelo celular, a permissão "Sobrepor a outros apps" passou a ser necessária na TV.
+- No PC, só muda o botão para trocar para a TV.
+
 ## 1.6.0 - 2026-12-13
 
 - App novo para Android TV e Google TV, o Stremio Controller TV (`StremioControllerTV.apk`): o celular controla o que está tocando no Stremio da TV, sem o PC. Pareia pelo QR code e mostra título, capa e tempo, com tocar/pausar, ±10 s, barra de tempo, velocidade e volume. Nada aparece na tela da TV quando você manda um comando. Como instalar: seção "Na TV" do README.
