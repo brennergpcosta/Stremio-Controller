@@ -51,6 +51,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .conn[data-state="wait"] .dot { background: var(--warn); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
+/* Aparelho em uso (PC ou TV): tocar abre a lista */
+.dev { flex: none; font-size: 12.5px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.dev::after { content: " ▾"; font-size: 10px; color: var(--text-3); }
+.dev-x { display: grid; place-items: center; }
+.dev-add { display: block; text-align: center; }
+
 .notice { background: rgba(255, 165, 61, 0.12); border: 1px solid rgba(255, 165, 61, 0.35); border-radius: var(--r); padding: 4px 14px; margin: 6px 0 12px; font-size: 14px; }
 .pair, .closed { text-align: center; padding: 48px 12px; color: var(--text-2); }
 .pair h1, .closed h2 { color: var(--text); font-size: 20px; }

@@ -146,7 +146,7 @@ func pairLink() string {
 	if ip == "" {
 		return ""
 	}
-	return fmt.Sprintf("http://%s:%d/#k=%s", ip, port, getConfig().Key)
+	return fmt.Sprintf("http://%s:%d/#k=%s&t=pc", ip, port, getConfig().Key)
 }
 
 // ---------------------------------------------------------------------------------------------

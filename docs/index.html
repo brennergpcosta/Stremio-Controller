@@ -20,6 +20,10 @@
     .cam video { width: 100%; height: 100%; object-fit: cover; }
     .cam::after { content: ""; position: absolute; inset: 18%; border: 3px solid rgba(255, 255, 255, 0.85); border-radius: 16px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35); }
     .msg { min-height: 1.5em; color: #ffa53d; }
+    .dev { display: flex; gap: 8px; margin-top: 12px; }
+    .dev .btn { margin-top: 0; }
+    .dev small { display: block; font-weight: 400; opacity: 0.75; }
+    .dev .x { flex: none; width: 50px; padding: 0; font-size: 20px; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -27,7 +31,7 @@
   <div class="box">
     <h1 id="title"></h1>
     <p id="text"></p>
-    <a class="btn" id="last" hidden></a>
+    <div id="devices"></div>
     <button class="btn ghost" id="scan"></button>
     <div class="cam" id="cam" hidden><video id="video" playsinline muted></video></div>
     <p class="msg" id="msg"></p>
@@ -37,21 +41,22 @@
     // Leitor do QR code do Stremio Controller. A câmera só funciona em página segura (https), e a
     // página do controle vem do PC pela rede de casa (http): por isso o leitor fica aqui. Ele lê o QR
     // com o leitor do próprio navegador (BarcodeDetector), sem nenhum serviço de fora, e abre o
-    // endereço do PC. Guarda o último endereço neste aparelho para abrir de novo com um toque.
+    // endereço do aparelho. A lista de aparelhos (PC e TV) fica só neste celular: ela chega e sai
+    // depois do "#" do endereço, que o navegador não manda pela rede (ver "Aparelhos" em pc/web/app.js).
     const pt = /^pt/i.test(navigator.language || "");
     const L = pt ? {
       title: "Stremio Controle",
-      text: "Leia o QR code do Stremio Controller (no PC: ícone perto do relógio → Mostrar QR code), com o celular no mesmo Wi-Fi do PC.",
-      scan: "Ler QR code", last: "Abrir o controle", stop: "Parar a câmera",
-      help: "Dica: adicione esta página à tela inicial. Ela sempre acha o controle, mesmo se o endereço do PC mudar (é só ler o QR de novo).",
+      text: "Leia o QR code do Stremio Controller, com o celular no mesmo Wi-Fi. No PC: ícone perto do relógio → Mostrar QR code. Na TV: abra o Stremio Controller TV.",
+      scan: "Ler QR code", open: "Abrir", stop: "Parar a câmera", forget: "Tirar da lista", forgetAsk: "Tirar {{name}} da lista deste celular?",
+      help: "Dica: adicione esta página à tela inicial. Ela guarda o PC e a TV e abre o que você escolher. Se o endereço de um deles mudar, é só ler o QR de novo.",
       noDetector: "Este navegador não lê QR code pela página. Use o app da câmera do celular para ler o código.",
       noCamera: "Não deu para abrir a câmera. Permita o acesso à câmera e tente de novo.",
       notOurs: "Este QR code não é do Stremio Controller."
     } : {
       title: "Stremio Remote",
-      text: "Scan the Stremio Controller QR code (on the PC: icon next to the clock → Mostrar QR code), with the phone on the same Wi-Fi as the PC.",
-      scan: "Scan QR code", last: "Open the remote", stop: "Stop camera",
-      help: "Tip: add this page to the home screen. It always finds the remote, even if the PC address changes (just scan the QR again).",
+      text: "Scan the Stremio Controller QR code, with the phone on the same Wi-Fi. On the PC: icon next to the clock → Mostrar QR code. On the TV: open Stremio Controller TV.",
+      scan: "Scan QR code", open: "Open", stop: "Stop camera", forget: "Remove from the list", forgetAsk: "Remove {{name}} from this phone's list?",
+      help: "Tip: add this page to the home screen. It keeps the PC and the TV and opens the one you pick. If the address of one changes, just scan its QR again.",
       noDetector: "This browser can't read QR codes from a page. Use the phone camera app to scan the code.",
       noCamera: "Could not open the camera. Allow camera access and try again.",
       notOurs: "This QR code is not from Stremio Controller."
@@ -62,26 +67,67 @@
     $("text").textContent = L.text;
     $("scan").textContent = L.scan;
     $("help").textContent = L.help;
-    $("last").textContent = L.last;
 
     // Só aceita o endereço do controle: http, IP da rede de casa, com a chave depois do "#"
-    function valid(text) {
+    function device(text) {
       let u;
       try { u = new URL(text); } catch (e) { return null; }
-      if (u.protocol !== "http:" || !/^#k=[\w-]{40,}$/.test(u.hash)) return null;
-      const h = u.hostname;
-      const priv = /^10\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^169\.254\./.test(h) || /\.local$/i.test(h);
-      return priv ? u.href : null;
+      const m = /^#k=([\w-]{40,})(?:&t=(pc|tv))?$/.exec(u.hash);
+      return u.protocol === "http:" && m && LAN_HOST.test(u.host) ? { k: m[1], h: u.host, t: m[2] || "", at: Date.now() } : null;
     }
 
-    let last = "";
-    try { last = valid(localStorage.getItem("strc-last") || "") || ""; } catch (e) {}
-    if (last) { $("last").href = last; $("last").hidden = false; }
-
-    function go(url) {
-      try { localStorage.setItem("strc-last", url); } catch (e) {}
-      location.href = url;
+    // Lista de aparelhos, com as mesmas regras da página do controle
+    const STORE = "strc-devices";
+    const LAN_HOST = /^(10|127|192\.168|169\.254|172\.(1[6-9]|2\d|3[01]))\.[\d.]+:\d+$/;
+    let devices = [];
+    try { devices = JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) {}
+    function add(list) {
+      for (const d of Array.isArray(list) ? list : []) {
+        if (!d || !/^[\w-]{40,}$/.test(d.k) || !LAN_HOST.test(d.h)) continue;
+        const same = devices.filter((o) => o.k === d.k || o.h === d.h);
+        if (same.some((o) => o.at >= (d.at || 0))) continue;
+        const t = [d, ...same].map((o) => o.t).find((v) => v === "pc" || v === "tv") || "";
+        devices = [...devices.filter((o) => !same.includes(o)), { k: d.k, h: d.h, t, at: Number(d.at) || 0, ...(d.x && { x: 1 }) }];
+      }
+      try { localStorage.setItem(STORE, JSON.stringify(devices)); } catch (e) {}
     }
+    const pack = () => btoa(JSON.stringify(devices)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+    const unpack = (text) => { try { return JSON.parse(atob(text.replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return []; } };
+    const openDevice = (d) => { location.href = `http://${d.h}/#k=${d.k}&d=${pack()}`; };
+
+    function render() {
+      $("devices").replaceChildren(...devices.filter((d) => !d.x).sort((a, b) => b.at - a.at).map((d) => {
+        const name = { pc: "PC", tv: "TV" }[d.t] || "Stremio Controller";
+        const row = document.createElement("div");
+        row.className = "dev";
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.textContent = `${L.open} ${name}`;
+        const host = document.createElement("small");
+        host.textContent = d.h.replace(/:\d+$/, "");
+        b.append(host);
+        b.addEventListener("click", () => openDevice(d));
+        const x = document.createElement("button");
+        x.className = "btn ghost x";
+        x.textContent = "×";
+        x.setAttribute("aria-label", L.forget);
+        x.addEventListener("click", () => {
+          if (!confirm(L.forgetAsk.replace("{{name}}", name))) return;
+          add([{ ...d, at: Date.now(), x: 1 }]);
+          render();
+        });
+        row.append(b, x);
+        return row;
+      }));
+    }
+    // Versão antiga desta página: guardava só o último endereço
+    try {
+      const old = device(localStorage.getItem("strc-last") || "");
+      if (old) add([{ ...old, at: 1 }]);
+      localStorage.removeItem("strc-last");
+    } catch (e) {}
+    add(unpack((/[#&]d=([\w-]+)/.exec(location.hash) || [])[1] || ""));
+    render();
 
     let stream = null, timer = 0;
     function stop() {
@@ -111,17 +157,18 @@
         let codes = [];
         try { codes = await det.detect(v); } catch (e) { return; }
         for (const c of codes) {
-          const url = valid(c.rawValue || "");
-          if (url) { stop(); go(url); return; }
+          const d = device(c.rawValue || "");
+          if (d) { stop(); add([d]); render(); openDevice(d); return; }
           $("msg").textContent = L.notOurs;
         }
       }, 250);
     }
 
     $("scan").addEventListener("click", scan);
-    $("last").addEventListener("click", (e) => { e.preventDefault(); go(last); });
     // Aberta pelo botão "Ler QR code" da página do controle: já liga a câmera
-    if (location.hash === "#scan") { history.replaceState(null, "", location.pathname); scan(); }
+    const wantScan = /^#scan(&|$)/.test(location.hash);
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    if (wantScan) scan();
   </script>
 </body>
 </html>

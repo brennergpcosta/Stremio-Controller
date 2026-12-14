@@ -73,7 +73,7 @@ class MainActivity : Activity() {
     private fun render() {
         Core.refresh()
         val ip = LanServer.lanIp()
-        val link = ip?.let { "http://$it:${Core.PORT}/#k=${Core.key(this)}" }
+        val link = ip?.let { "http://$it:${Core.PORT}/#k=${Core.key(this)}&t=tv" }
         if (link != shownLink) {
             shownLink = link
             findViewById<ImageView>(R.id.qr).setImageBitmap(link?.let(::qr))

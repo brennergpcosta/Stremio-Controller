@@ -57,6 +57,9 @@ const OWN = {
     accSwitching: "Trocando de conta no PC…", accSwitched: "Conta trocada: {{name}}",
     accInvalid: "A sessão dessa conta não vale mais: entre de novo no Stremio, no PC",
     accSwitchFailed: "Não deu para trocar: {{error}}", accAddHint: "Entre com a outra conta no Stremio, no PC. Ela fica salva aqui sozinha.",
+    devices: "Aparelhos", devAdd: "Adicionar PC ou TV", devOn: "Ligado", devOff: "Não respondeu", devCurrent: "Em uso agora",
+    devHint: "Para adicionar, leia o QR code do outro aparelho. A lista fica salva só neste celular.",
+    devOpenAnyway: "{{name}} não respondeu. Abrir mesmo assim?", devForgetAsk: "Tirar {{name}} da lista deste celular?",
     accForget: "Esquecer", accForgetAsk: "Esquecer {{name}} neste PC?", accNone: "Nenhuma conta salva ainda",
     // App da TV: os textos que no PC vêm do Stremio (os mesmos do Stremio em português do Brasil)
     PLAYBACK_SPEED: "Velocidade", Board: "Painel", Library: "Biblioteca", SEARCH: "Buscar", STREMIO_TV_REMOTE: "Remoto",
@@ -113,6 +116,9 @@ const OWN = {
     accSwitching: "Switching account on the PC…", accSwitched: "Account switched: {{name}}",
     accInvalid: "This account's session is no longer valid: log in again in Stremio, on the PC",
     accSwitchFailed: "Could not switch: {{error}}", accAddHint: "Log in with the other account in Stremio, on the PC. It is saved here automatically.",
+    devices: "Devices", devAdd: "Add PC or TV", devOn: "On", devOff: "Did not answer", devCurrent: "In use now",
+    devHint: "To add one, scan the other device's QR code. The list is saved only on this phone.",
+    devOpenAnyway: "{{name}} did not answer. Open anyway?", devForgetAsk: "Remove {{name}} from this phone's list?",
     accForget: "Forget", accForgetAsk: "Forget {{name}} on this PC?", accNone: "No saved accounts yet",
     PLAYBACK_SPEED: "Playback speed", Board: "Board", Library: "Library", SEARCH: "search", STREMIO_TV_REMOTE: "Remote",
     BOARD_CONTINUE_WATCHING: "Continue watching", BOARD_CONTINUE_WATCHING_EMPTY: "Empty Continue Watching",
@@ -180,11 +186,41 @@ function readKey() {
   const m = /[#&]k=([\w-]{40,})/.exec(location.hash);
   if (m) {
     try { localStorage.setItem(STORE, m[1]); } catch (err) {}
+    addDevices(unpackDevices(/[#&]d=([\w-]+)/.exec(location.hash)?.[1]));
     history.replaceState(null, "", location.pathname + location.search);
     return m[1];
   }
   try { return localStorage.getItem(STORE) || ""; } catch (err) { return ""; }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Aparelhos (PC e TV): cada um serve a página no próprio endereço, e o navegador guarda os dados de
+// cada endereço separados. Então a lista viaja junto: ao trocar de aparelho, vai depois do "#" (que o
+// navegador não manda pela rede) e o outro junta com a dele. O leitor de QR (docs/) faz o mesmo.
+// Cada item: k = chave, h = endereço, t = "pc" ou "tv", at = última vez usado, x = tirado da lista.
+// ---------------------------------------------------------------------------------------------
+const DEV_STORE = "strc-devices";
+const HOME = "https://brennergpcosta.github.io/Stremio-Controller/";
+const LAN_HOST = /^(10|127|192\.168|169\.254|172\.(1[6-9]|2\d|3[01]))\.[\d.]+:\d+$/;
+let devices = [];
+try { devices = JSON.parse(localStorage.getItem(DEV_STORE)) || []; } catch (err) {}
+
+// Junta outra lista com a daqui: mesma chave ou mesmo endereço é o mesmo aparelho, e vale o mais recente
+function addDevices(list) {
+  for (const d of Array.isArray(list) ? list : []) {
+    if (!d || !/^[\w-]{40,}$/.test(d.k) || !LAN_HOST.test(d.h)) continue;
+    const same = devices.filter((o) => o.k === d.k || o.h === d.h);
+    if (same.some((o) => o.at >= (d.at || 0))) continue;
+    const t = [d, ...same].map((o) => o.t).find((v) => v === "pc" || v === "tv") || "";
+    devices = [...devices.filter((o) => !same.includes(o)), { k: d.k, h: d.h, t, at: Number(d.at) || 0, ...(d.x && { x: 1 }) }];
+  }
+  try { localStorage.setItem(DEV_STORE, JSON.stringify(devices)); } catch (err) {}
+}
+const packDevices = () => btoa(JSON.stringify(devices)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+function unpackDevices(text) {
+  try { return JSON.parse(atob(text.replace(/-/g, "+").replace(/_/g, "/"))); } catch (err) { return []; }
+}
+const deviceLabel = (d) => ({ pc: "PC", tv: "TV" })[d.t] || d.h;
 
 // ---------------------------------------------------------------------------------------------
 // SHA-256 e HMAC em JS puro (em http na rede de casa o navegador não libera o crypto.subtle)
@@ -300,6 +336,7 @@ function connect() {
       clearTimeout(giveUp);
       authed = true;
       fails = 0;
+      addDevices([{ k: secret, h: location.host, t: TV ? "tv" : "pc", at: Date.now() }]);
       setConn("on", "connected");
       setUpdated(false);
       send({ c: "i18n", keys: STREMIO_KEYS });
@@ -1516,6 +1553,47 @@ function onLogin(m) {
 $("loginSheet").addEventListener("click", (e) => { if (e.target === $("loginSheet")) $("loginSheet").close(); });
 $("loginSheet").addEventListener("close", () => { loginFrom = null; });
 $("accSheet").addEventListener("click", (e) => { if (e.target === $("accSheet")) $("accSheet").close(); });
+
+// ---------------------------------------------------------------------------------------------
+// Trocar entre PC e TV
+// ---------------------------------------------------------------------------------------------
+$("devBtn").textContent = TV ? "TV" : "PC";
+const answers = (d) => fetch(`http://${d.h}/manifest.webmanifest`, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) })
+  .then(() => true, () => false);
+
+function renderDevices() {
+  const rows = devices.filter((d) => !d.x).sort((a, b) => deviceLabel(a).localeCompare(deviceLabel(b))).map((d) => {
+    const here = d.h === location.host;
+    const b = rowEl({ title: deviceLabel(d), sub: here ? T("devCurrent") : "…", hi: here, onTap: () => { if (!here) openDevice(d); } });
+    if (here) return b;
+    answers(d).then((on) => { b.querySelector(".c").textContent = T(on ? "devOn" : "devOff"); });
+    const x = document.createElement("span");
+    x.className = "acc-x dev-x";
+    x.setAttribute("role", "button");
+    x.setAttribute("aria-label", T("accForget"));
+    x.textContent = "×";
+    x.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!confirm(T("devForgetAsk", { name: deviceLabel(d) }))) return;
+      addDevices([{ ...d, at: Date.now(), x: 1 }]);
+      renderDevices();
+    });
+    b.append(x);
+    return b;
+  });
+  $("devBody").replaceChildren(...rows);
+}
+
+// Confere antes de sair desta página: com o outro desligado, o navegador só mostraria um erro
+async function openDevice(d) {
+  if (!(await answers(d)) && !confirm(T("devOpenAnyway", { name: deviceLabel(d) }))) return;
+  location.href = `http://${d.h}/#k=${d.k}&d=${packDevices()}`;
+}
+
+$("devBtn").addEventListener("click", () => { renderDevices(); $("devSheet").showModal(); });
+$("devSheet").addEventListener("click", (e) => { if (e.target === $("devSheet")) $("devSheet").close(); });
+// O leitor de QR recebe a lista, para o aparelho novo já abrir sabendo dos outros
+for (const a of document.querySelectorAll(".scan-btn")) a.addEventListener("click", () => { a.href = `${HOME}#scan&d=${packDevices()}`; });
 
 // ---------------------------------------------------------------------------------------------
 let toastTimer = 0;

@@ -20,6 +20,7 @@
       <span class="brand">Stremio Controle <span class="ver" id="pcVer" hidden></span></span>
       <button class="profile" id="profile">…</button>
     </div>
+    <button class="dev" id="devBtn"></button>
     <button class="conn" id="conn" data-state="off"><span class="dot"></span><span id="connText"></span></button>
   </header>
 
@@ -180,6 +181,15 @@
     <div class="sheet-body" id="accBody"></div>
     <button class="btn acc-add" id="accAdd" data-i18n="accAdd"></button>
     <p class="acc-hint" data-i18n="accHint"></p>
+  </dialog>
+
+  <!-- Trocar entre PC e TV -->
+  <dialog class="sheet" id="devSheet" aria-label="Aparelhos">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <h2 class="opt-h" data-i18n="devices"></h2>
+    <div class="sheet-body" id="devBody"></div>
+    <a class="btn scan-btn dev-add" href="https://brennergpcosta.github.io/Stremio-Controller/#scan" data-i18n="devAdd"></a>
+    <p class="acc-hint" data-i18n="devHint"></p>
   </dialog>
 
   <!-- Entrar na conta do Stremio pela TV -->
