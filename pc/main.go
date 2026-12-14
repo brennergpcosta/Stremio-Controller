@@ -41,7 +41,11 @@ func logf(format string, a ...any) {
 
 // Uma cópia por vez. Depois de uma atualização, a nova espera a velha sair
 func singleInstance() bool {
-	name, _ := windows.UTF16PtrFromString(`Local\StremioController`)
+	mutex := `Local\StremioController`
+	if os.Getenv("STRC_DATA") != "" { // cópia de teste: roda junto com a instalada
+		mutex += "-teste"
+	}
+	name, _ := windows.UTF16PtrFromString(mutex)
 	for i := 0; i < 40; i++ {
 		h, err := windows.CreateMutex(nil, true, name)
 		if err == nil {
@@ -60,9 +64,9 @@ func singleInstance() bool {
 // Ícone perto do relógio
 // ---------------------------------------------------------------------------------------------
 var (
-	mStatus, mPhones, mQR, mQRWeb, mNewQR, mAuto, mQuit *systray.MenuItem
-	trayReady                                           = make(chan struct{})
-	trayMu                                              sync.Mutex
+	mStatus, mPhones, mQR, mQRWeb, mNewQR, mAuto, mUpd, mQuit *systray.MenuItem
+	trayReady                                                 = make(chan struct{})
+	trayMu                                                    sync.Mutex
 )
 
 func updateTray() {
@@ -115,10 +119,12 @@ func onReady() {
 	mQRWeb = systray.AddMenuItem("Mostrar QR code (Web)", "Abre o QR code no navegador")
 	mNewQR = systray.AddMenuItem("Trocar QR code", "Cria uma chave nova: o celular antigo para de funcionar")
 	mAuto = systray.AddMenuItemCheckbox("Iniciar com o Windows", "", autostartOn())
+	mUpd = systray.AddMenuItem(updIdle, "Olha agora se tem versão nova e, se tiver, atualiza")
 	systray.AddSeparator()
 	mQuit = systray.AddMenuItem("Sair", "")
 	close(trayReady)
 	updateTray()
+	go notifyUpdated()
 
 	go func() {
 		for {
@@ -142,6 +148,8 @@ func onReady() {
 				} else {
 					mAuto.Uncheck()
 				}
+			case <-mUpd.ClickedCh:
+				go manualUpdate()
 			case <-mQuit.ClickedCh:
 				dropAllPeers()
 				systray.Quit()
