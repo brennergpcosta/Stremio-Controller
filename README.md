@@ -50,9 +50,11 @@ O app **Stremio Controller TV** deixa o celular escolher o que assistir no Strem
 4. Com o celular no mesmo Wi-Fi, leia o QR code da tela com a câmera.
 5. No celular, toque em **Entrar no Stremio**. O site do próprio Stremio abre para você confirmar; nada é digitado na TV, e a senha nunca passa pelo app. A sessão fica salva só na TV, criptografada (Android Keystore).
 
-**Áudio, legenda e player** (opcional): ligue também **Acessibilidade**. O Stremio da TV não oferece essas opções a outros apps, então o celular usa os menus dele: cada troca pausa o vídeo, abre o menu na TV por um instante, fecha e volta a tocar. Precisa do Android 12 ou mais novo na TV. Atraso e tamanho da legenda continuam só no controle remoto. O app só olha a tela do Stremio, e só quando o celular pede. O Stremio não informa qual opção está em uso: a marca no celular mostra a última escolha feita por ele.
+**Áudio, legenda e player** (opcional): ligue também **Acessibilidade**. O Stremio da TV não oferece essas opções a outros apps, então o celular usa os menus dele: cada troca pausa o vídeo, abre o menu na TV por um instante, fecha e volta a tocar. Precisa do Android 12 ou mais novo na TV. Atraso e tamanho da legenda continuam só no controle remoto. O app só olha a tela do Stremio, e nada do que vê é guardado. O Stremio não informa qual opção está em uso: a marca no celular mostra a última escolha feita por ele.
 
 **TV com a tela apagada** (desligada pelo controle remoto, em espera): tocar ou abrir um vídeo pelo celular acende a TV, traz o Stremio para a frente e começa a tocar. Só não dá se a TV sair da rede (fora da tomada, por exemplo): aí o celular avisa que não achou a TV.
+
+**Som sem imagem**: depois que a TV apaga ou que você sai do Stremio e volta, os players MPV e VLC dele às vezes tocam só o som. Com a **Acessibilidade** ligada, o app percebe e recarrega o vídeo no mesmo ponto (leva uns 30 segundos); áudio e legenda podem voltar ao padrão. Sem ela, troque de player, ou saia do vídeo e abra de novo.
 
 **Trocar entre PC e TV**: o botão **PC**/**TV** na barra de baixo da página. Para juntar os dois, toque nele, em "Adicionar outra tela pelo QR code", e leia o QR code do outro.
 

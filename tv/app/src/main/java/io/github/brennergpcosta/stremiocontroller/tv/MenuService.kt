@@ -5,16 +5,20 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import java.util.concurrent.Executors
 
 /**
  * "Acessibilidade": deixa o celular usar os menus de áudio, legenda e player do Stremio, que ele não
- * oferece de outro jeito. Só olha a tela quando o celular pede um menu, e só se a tela for a do Stremio.
+ * oferece de outro jeito. Só olha a tela do Stremio: quando o celular pede um menu, e para conferir se a imagem
+ * do vídeo voltou depois que ele saiu da tela.
  */
 class MenuService : AccessibilityService() {
     /** STUCK: ligada nas configurações, mas o Android não a conecta nem quando o app pede. */
@@ -26,7 +30,11 @@ class MenuService : AccessibilityService() {
     class Screen(val items: List<ScreenItem>, val scrollers: List<Scroller>, val menu: Boolean, val width: Int, val height: Int)
 
     override fun onServiceConnected() { instance = this }
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    /** A tela principal do Stremio apareceu: ele acabou de abrir ou de voltar de outro app. */
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.className?.endsWith("Activity") == true) Core.stremioShown()
+    }
+
     override fun onInterrupt() = Unit
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -82,8 +90,36 @@ class MenuService : AccessibilityService() {
 
     fun back() = performGlobalAction(GLOBAL_ACTION_BACK)
 
+    /**
+     * Quanto da tela está aceso, de 0 a 1, ou null se não deu para olhar (a tela não é a do app pedido, ou a TV é
+     * anterior ao Android 11). A imagem só serve para essa conta: não é guardada nem sai daqui. done pode vir em
+     * qualquer thread.
+     */
+    fun lit(pkg: String, done: (Float?) -> Unit) {
+        if (Build.VERSION.SDK_INT < 30 || !isFront(pkg)) return done(null)
+        try {
+            takeScreenshot(Display.DEFAULT_DISPLAY, shots, object : TakeScreenshotCallback {
+                override fun onSuccess(shot: ScreenshotResult) {
+                    done(shot.hardwareBuffer.use { b ->
+                        Bitmap.wrapHardwareBuffer(b, shot.colorSpace)?.copy(Bitmap.Config.ARGB_8888, false)?.let { full ->
+                            val small = Bitmap.createScaledBitmap(full, 160, 90, true)
+                            val px = IntArray(small.width * small.height)
+                            small.getPixels(px, 0, small.width, 0, 0, small.width, small.height)
+                            PictureCheck.lit(px)
+                        }
+                    })
+                }
+
+                override fun onFailure(error: Int) = done(null)
+            })
+        } catch (e: SecurityException) { // a TV ainda não deu ao serviço a permissão nova
+            done(null)
+        }
+    }
+
     companion object {
         private const val MAX_DEPTH = 60
+        private val shots = Executors.newSingleThreadExecutor { r -> Thread(r, "picture").apply { isDaemon = true } }
 
         @Volatile var instance: MenuService? = null
             private set

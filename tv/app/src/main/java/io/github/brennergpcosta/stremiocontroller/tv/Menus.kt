@@ -16,6 +16,9 @@ class Menus(
     private val bringToFront: (String) -> Unit,
     private val setPlaying: (Boolean) -> Unit,
     private val onReload: (Before) -> Unit,
+    /** O último player escolhido pelo celular: continua guardado quando o app reinicia. */
+    private val savedPlayer: () -> String?,
+    private val savePlayer: (String) -> Unit,
 ) {
     /** Como o vídeo estava antes de mexer nos menus, para voltar assim. */
     class Before(val time: Double, val speed: Float, val playing: Boolean)
@@ -24,6 +27,7 @@ class Menus(
 
     private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "menus").apply { isDaemon = true } }
     private val busy = AtomicBoolean(false)
+    val working get() = busy.get()
 
     /** O que cada menu mostrou por último e o que o celular escolheu, para o vídeo de agora. */
     private val lists = HashMap<StremioMenu, List<List<ScreenItem>>>()
@@ -54,6 +58,7 @@ class Menus(
                 }
                 reply(message(menu))
                 if (menu == StremioMenu.PLAYER && c.text("c") == "menuPick") {
+                    chosen[menu]?.get(0)?.let { savePlayer(it.substringBefore('|')) }
                     forgetTracks() // cada player dá outros nomes às faixas
                     onReload(before)
                 }
@@ -66,6 +71,52 @@ class Menus(
                 busy.set(false)
             }
         }
+    }
+
+    /**
+     * O vídeo voltou só com o som. Depois que o Stremio sai da tela e volta, o MPV e o VLC dele ficam sem imagem até
+     * o vídeo recarregar, e escolher de novo o mesmo player não recarrega: passa pelo Exo, que não tem o problema, e
+     * volta ao player de antes. Devolve false se não deu.
+     */
+    fun reloadPicture(pkg: String, before: Before, done: (Boolean) -> Unit) {
+        if (!busy.compareAndSet(false, true)) return done(false)
+        thread.execute {
+            val ok = try {
+                val old = chosen[StremioMenu.PLAYER]?.get(0)?.substringBefore('|') ?: savedPlayer()
+                usePlayer(SAFE_PLAYER, pkg, before)
+                forgetTracks()
+                if (old != null && old != SAFE_PLAYER) {
+                    Thread.sleep(2500) // o vídeo recarregando: antes disso, a barra do player não abre
+                    try {
+                        usePlayer(old, pkg, before)
+                    } catch (e: Failed) { // fica no Exo, com imagem
+                        Log.w("Menus", "não voltou ao player de antes: ${e.key}")
+                    }
+                }
+                onReload(before)
+                true
+            } catch (e: Failed) {
+                Log.w("Menus", "sem imagem: ${e.key}")
+                false
+            } catch (e: RuntimeException) { // a tela mudou no meio da leitura
+                Log.w("Menus", "sem imagem: ${e.javaClass.simpleName}")
+                false
+            } finally {
+                busy.set(false)
+            }
+            done(ok)
+        }
+    }
+
+    private fun usePlayer(name: String, pkg: String, before: Before) = open(StremioMenu.PLAYER, pkg, before) { s ->
+        val all = readAll(s, pkg)
+        val index = all.firstOrNull()?.indexOfFirst { it.name == name } ?: -1
+        if (index < 0) throw Failed("menuNotFound")
+        val item = find(s, pkg, 0, index, key(all[0][index])) ?: throw Failed("menuChanged")
+        if (!item.click()) throw Failed("menuNotFound")
+        Thread.sleep(450)
+        lists[StremioMenu.PLAYER] = all
+        chosen[StremioMenu.PLAYER] = mutableMapOf(0 to key(all[0][index]))
     }
 
     private fun forgetTracks() = listOf(StremioMenu.AUDIO, StremioMenu.SUBS).forEach { lists.remove(it); chosen.remove(it) }
@@ -241,5 +292,8 @@ class Menus(
         }
     }
 
-    private companion object { const val MAX_PAGES = 30 }
+    private companion object {
+        const val MAX_PAGES = 30
+        const val SAFE_PLAYER = "Exo"
+    }
 }
