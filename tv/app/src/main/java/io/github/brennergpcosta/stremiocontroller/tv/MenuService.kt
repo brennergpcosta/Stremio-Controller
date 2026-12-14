@@ -95,6 +95,7 @@ class MenuService : AccessibilityService() {
         }
 
         private var waitingSince = 0L
+        fun debug(c: Context) = c.getSharedPreferences("debug", 0)
         private var asked = 0
 
         /**
@@ -110,7 +111,7 @@ class MenuService : AccessibilityService() {
             val now = SystemClock.elapsedRealtime()
             if (waitingSince == 0L) waitingSince = now
             val waited = now - waitingSince
-            if (asked < 3 && waited > 1500 + asked * 5000L) { // antes disso, o Android às vezes conecta sozinho
+            if (!debug(context).getBoolean("manual", false) && asked < 3 && waited > 1500 + asked * 5000L) { // antes disso, o Android às vezes conecta sozinho
                 asked++
                 rebind(context)
             }

@@ -91,6 +91,8 @@ object Core {
         )
     }
 
+    fun debugCommand(c: JSONObject) = command(LanServer.Peer(java.net.Socket()), c)
+
     private fun command(peer: LanServer.Peer, c: JSONObject) {
         if (remote.command(peer, c)) return
         when (c.optString("c")) {
