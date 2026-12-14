@@ -298,3 +298,4 @@ button.profile::after { content: " ▾"; font-size: 10px; color: var(--text-3); 
 /* Servida pelo app da TV: só o que a TV aceita */
 .tv .pc-only { display: none !important; }
 .tv button.profile::after { content: none; }
+.tv .vol-num { width: 62px; white-space: nowrap; }

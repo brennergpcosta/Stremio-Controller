@@ -438,7 +438,7 @@ function renderPlayer() {
   $("btnFs").classList.toggle("on", has && !!p.fs);
   for (const b of document.querySelectorAll(".ctl .ctl-btn")) b.disabled = !has;
   $("seek").disabled = !has;
-  if (TV && has && p.volMax > 0 && p.volMax !== volMax) volRange(p.volMax);
+  if (TV && has) volFromTv(p);
   volEnable(has && (!TV || typeof p.volume === "number")); // na TV, null é volume fixo
   if (has && !volDragging && performance.now() > volHoldUntil && typeof p.volume === "number") volFromPc(p.volume);
   $("tDur").textContent = has ? fmt(p.duration) : "0:00";
@@ -950,14 +950,16 @@ seek.addEventListener("change", () => {
 // Volume: roda deitada (0 a 200, como o Stremio). Arrastar para os lados gira a roda; soltar com
 // força deixa ela girar mais um pouco. Os botões - e + mudam de 5 em 5 (segurar repete).
 // Na TV o volume é o da própria TV (0 ao máximo dela): passos de 1 e a roda para quando o dedo solta.
+// Uma soundbar anda 1 ponto por vez: até ela chegar, aparece "volume de agora → volume pedido".
 // ---------------------------------------------------------------------------------------------
+const RIDGE_DEG = 12;      // graus entre ranhuras
 let volMax = 200;
-let volDeg = 2.2;          // graus da roda por ponto de volume
+let volNow = null;         // na TV: o volume de verdade neste momento
+const VOL_DEG = TV ? RIDGE_DEG : 2.2; // graus da roda por ponto de volume (na TV, uma ranhura)
 const VOL_STEP = TV ? 1 : 5;
-const RIDGE_STEP = 12;     // graus entre ranhuras
 const wheel = $("volWheel");
 const ridges = [];
-for (let i = 0; i < 360 / RIDGE_STEP; i++) ridges.push($("volRidges").appendChild(document.createElement("i")));
+for (let i = 0; i < 360 / RIDGE_DEG; i++) ridges.push($("volRidges").appendChild(document.createElement("i")));
 let volVal = 100;          // volume mostrado (pode ter fração durante o arrasto)
 let volShown = -1;
 let volSent = -1;
@@ -967,9 +969,9 @@ let volAnim = 0;
 function drawWheel() {
   const w = wheel.clientWidth || 200;
   const r = w / 2 - 2;
-  const rot = volVal * volDeg;
+  const rot = volVal * VOL_DEG;
   for (let i = 0; i < ridges.length; i++) {
-    let a = ((i * RIDGE_STEP - rot) % 360 + 540) % 360 - 180; // -180..180, 0 = de frente
+    let a = ((i * RIDGE_DEG - rot) % 360 + 540) % 360 - 180; // -180..180, 0 = de frente
     const el = ridges[i];
     if (Math.abs(a) >= 88) { el.style.opacity = "0"; continue; }
     const rad = a * Math.PI / 180;
@@ -983,29 +985,32 @@ function drawWheel() {
   dot.style.transform = `translate(${(Math.sin(rad) * (r - 14)).toFixed(1)}px, ${(Math.cos(rad) * 7).toFixed(1)}px)`;
   dot.style.opacity = (0.45 + 0.55 * (Math.cos(rad) + 1) / 2).toFixed(3);
   const n = Math.round(volVal);
+  if (TV) $("volNum").textContent = volNow === null || volNow === n ? n : `${volNow} → ${n}`;
   if (n !== volShown) {
     volShown = n;
-    $("volNum").textContent = n;
+    if (!TV) $("volNum").textContent = n;
     $("volLevel").style.width = (n / volMax * 100) + "%";
     wheel.setAttribute("aria-valuenow", n);
   }
 }
 
-// Volume máximo da TV: ajusta a roda (menos pontos, mais graus por ponto)
-function volRange(max) {
-  volMax = max;
-  volDeg = 600 / max;
-  volShown = -1;
-  wheel.setAttribute("aria-valuemax", max);
+// Volume máximo e volume de agora da TV
+function volFromTv(p) {
+  if (p.volMax > 0 && p.volMax !== volMax) {
+    volMax = p.volMax;
+    volShown = -1;
+    wheel.setAttribute("aria-valuemax", volMax);
+  }
+  volNow = p.volNow ?? null;
   drawWheel();
 }
 
-// Manda para o PC (no máximo a cada 120 ms durante o arrasto) e vibra a cada 5 pontos
+// Manda para o PC (no máximo a cada 120 ms durante o arrasto) e vibra a cada passo
 function volSet(v, { now = false } = {}) {
   const before = Math.round(volVal);
   volVal = Math.max(0, Math.min(volMax, v));
   const n = Math.round(volVal);
-  if (Math.floor(n / 5) !== Math.floor(before / 5) && navigator.vibrate) navigator.vibrate(4);
+  if (Math.floor(n / VOL_STEP) !== Math.floor(before / VOL_STEP) && navigator.vibrate) navigator.vibrate(4);
   drawWheel();
   volHoldUntil = performance.now() + 2500;
   if (!st.player) return;
@@ -1084,7 +1089,7 @@ function volEnable(on) {
     moved += Math.abs(dx);
     // A borda da roda anda junto com o dedo: dx pixels = dx / raio radianos
     const r = Math.max(40, wheel.clientWidth / 2);
-    const dv = (dx / r) * (180 / Math.PI) / volDeg;
+    const dv = (dx / r) * (180 / Math.PI) / VOL_DEG;
     const dt = Math.max(1, t - lastT);
     lastT = t;
     speed = 0.7 * speed + 0.3 * (dv / dt);
@@ -1128,7 +1133,7 @@ for (const [id, d] of [["volDown", -VOL_STEP], ["volUp", VOL_STEP]]) {
     e.preventDefault();
     volStep(d);
     stop();
-    hold = setTimeout(() => { rep = setInterval(() => volStep(d), 110); }, 400);
+    hold = setTimeout(() => { rep = setInterval(() => volStep(d), TV ? 220 : 110); }, 400);
   });
   for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, stop);
   b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); volStep(d); } });

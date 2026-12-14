@@ -26,6 +26,7 @@ class StremioWatcher(
 ) {
     private val manager = context.getSystemService(MediaSessionManager::class.java)
     private val tracker = PositionTracker()
+    private val volumeGoal = VolumeGoal()
     private var controller: MediaController? = null
     private var speed = 1f
     private var mediaKey = ""
@@ -54,6 +55,7 @@ class StremioWatcher(
         controller = best
         best?.registerCallback(callback, main)
         tracker.clear()
+        volumeGoal.clear()
         speed = 1f
     }
 
@@ -96,7 +98,8 @@ class StremioWatcher(
             .put("time", position(c) / 1000.0)
             .put("duration", duration(c) / 1000.0)
             .put("paused", state != PlaybackState.STATE_PLAYING && state != PlaybackState.STATE_BUFFERING)
-            .put("volume", volume?.currentVolume ?: JSONObject.NULL)
+            .put("volume", volume?.let { volumeGoal.target ?: it.currentVolume } ?: JSONObject.NULL)
+            .put("volNow", volume?.currentVolume ?: JSONObject.NULL) // enquanto não chega no pedido
             .put("volMax", volume?.maxVolume ?: 100)
             .put("fs", false)
     }
@@ -118,15 +121,28 @@ class StremioWatcher(
             "toggle" -> if (m.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
             "skip" -> seek(m, position(m) + (number(c, "by") * 1000).toLong())
             "seek" -> seek(m, (number(c, "time") * 1000).toLong())
-            // Sem FLAG_SHOW_UI: nada aparece na tela da TV
             "volume" -> m.playbackInfo?.let {
-                m.setVolumeTo(number(c, "level").toInt().coerceIn(0, it.maxVolume), 0)
+                val running = volumeGoal.target != null
+                volumeGoal.aim(number(c, "level").toInt().coerceIn(0, it.maxVolume), it.currentVolume)
+                if (!running) volumeTick.run()
             }
             "pset" -> if (c.optString("what") == "speed" && Build.VERSION.SDK_INT >= 29) {
                 t.setPlaybackSpeed(number(c, "value").toFloat().coerceIn(0.1f, 4f))
             }
         }
         return true
+    }
+
+    private val volumeTick = object : Runnable {
+        override fun run() {
+            main.removeCallbacks(this)
+            val m = controller ?: return
+            val current = m.playbackInfo?.currentVolume ?: return
+            // Sem FLAG_SHOW_UI: nada aparece na tela da TV
+            volumeGoal.next(current)?.let { m.setVolumeTo(it, 0) }
+            onChange()
+            if (volumeGoal.target != null) main.postDelayed(this, VolumeGoal.TICK)
+        }
     }
 
     private fun seek(m: MediaController, to: Long) {
