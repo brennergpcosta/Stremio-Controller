@@ -44,6 +44,16 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".WakeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity=""
+            android:launchMode="singleInstance"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
         <!-- Nunca abre nada: ligar e desligar isto faz o Android religar os serviços do app (MenuService.rebind) -->
         <activity-alias
             android:name=".Rebind"
