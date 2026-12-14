@@ -22,6 +22,7 @@ class StremioWatcher(
     context: Context,
     private val component: ComponentName,
     private val main: Handler,
+    private val onPlay: (String) -> Unit,
     private val onChange: () -> Unit,
 ) {
     private val manager = context.getSystemService(MediaSessionManager::class.java)
@@ -118,7 +119,10 @@ class StremioWatcher(
         val m = controller ?: return false
         val t = m.transportControls
         when (c.optString("c")) {
-            "toggle" -> if (m.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
+            "toggle" -> if (m.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else {
+                onPlay(m.packageName)
+                t.play()
+            }
             "skip" -> seek(m, position(m) + (number(c, "by") * 1000).toLong())
             "seek" -> seek(m, (number(c, "time") * 1000).toLong())
             "volume" -> m.playbackInfo?.let {

@@ -1,8 +1,10 @@
 package io.github.brennergpcosta.stremiocontroller.tv
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
@@ -30,7 +32,7 @@ object Core {
     fun start(context: Context) {
         if (server != null) return
         app = context.applicationContext
-        watcher = StremioWatcher(app, listener(app), main) { push() }
+        watcher = StremioWatcher(app, listener(app), main, ::bringToFront) { push() }
         remote = Remote(app, { server?.broadcast(it) }, { main.post { push() } })
         server = LanServer(
             port = PORT,
@@ -93,6 +95,21 @@ object Core {
                     if (c.optString("c") == "pset") sendOptions(peer)
                 }, 250)
             }
+        }
+    }
+
+    /**
+     * Play com o Stremio fora da tela (na tela inicial da TV, por exemplo): sem isto, só o som tocaria. Com
+     * SINGLE_TOP, o Android só traz de volta a tela que já estava aberta, com o player como ficou.
+     */
+    private fun bringToFront(pkg: String) {
+        if (!Settings.canDrawOverlays(app)) return
+        val pm = app.packageManager
+        val intent = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg) ?: return
+        try {
+            app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        } catch (e: ActivityNotFoundException) {
+            // o play segue mesmo assim
         }
     }
 
