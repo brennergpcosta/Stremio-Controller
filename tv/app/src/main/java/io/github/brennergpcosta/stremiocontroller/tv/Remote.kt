@@ -147,17 +147,23 @@ class Remote(
         }
     }
 
+    // Trocou de conta enquanto buscava: a resposta é da conta anterior e não vai ao celular (ele pede de novo
+    // quando vê a conta nova no estado)
     private fun list(peer: LanServer.Peer, which: String) {
         if (which != "cw" && which != "lib") return
+        val asked = browser?.first
         var items = JSONArray()
         val error = withBrowser { items = if (which == "cw") it.continueWatching() else it.libraryList() }
+        if (browser?.first != asked) return
         if (which == "cw" && error.isEmpty()) lastCw = items.toString()
         peer.send(JSONObject().put("t", "list").put("which", which).put("items", items).put("error", error))
     }
 
     private fun board(peer: LanServer.Peer) {
+        val asked = browser?.first
         var sections = JSONArray()
         val error = withBrowser { sections = it.board() }
+        if (browser?.first != asked) return
         peer.send(JSONObject().put("t", "board").put("sections", sections).put("error", error))
     }
 
@@ -232,9 +238,11 @@ class Remote(
         val now = System.currentTimeMillis()
         if (lastCw.isEmpty() || now - checkedAt < CW_EVERY) return
         checkedAt = now
+        val asked = browser?.first
         background {
             withBrowser {
                 val text = it.continueWatching().toString()
+                if (browser?.first != asked) return@withBrowser // trocou de conta no meio: isto é da anterior
                 if (lastCw.isNotEmpty() && text != lastCw) {
                     broadcast(JSONObject().put("t", "list").put("which", "cw").put("items", JSONArray(text)).put("auto", true))
                 }

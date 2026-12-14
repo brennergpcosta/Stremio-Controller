@@ -450,18 +450,21 @@ const fmt = (s) => {
 const setFill = (input) => input.style.setProperty("--p", `${(input.value - input.min) / (input.max - input.min) * 100}%`);
 const safeImg = (u) => (typeof u === "string" && (/^https:\/\//.test(u) || (TV && /^\/poster\/\w+$/.test(u))) ? u : "");
 
+// A conta aberta: no PC, trocar de conta mantém o mesmo perfil (a mesma instalação do Stremio) e só muda o e-mail
+const accountOf = (s) => s.stremio ? `${s.stremio.profile}|${s.stremio.email || ""}` : "";
+
 function onMessage(m) {
   switch (m.t) {
     case "pong": return;
     case "state": {
       const hadStremio = !!st.stremio;
-      const oldProfile = st.stremio?.profile;
+      const oldAccount = accountOf(st);
       st = m;
       stAt = performance.now();
       showVersion(m.ver);
       // O programa do PC foi atualizado: a página também (vem dele), então recarrega
       if (/^\d/.test(PAGE_VER) && m.ver && m.ver !== PAGE_VER) { location.reload(); return; }
-      if (!!m.stremio !== hadStremio || m.stremio?.profile !== oldProfile) {
+      if (!!m.stremio !== hadStremio || accountOf(m) !== oldAccount) {
         loaded.clear();
         if (hadStremio && m.stremio) clearLists(); // outra conta: nada da anterior fica na tela
         if (m.stremio) showTab(tab);
@@ -616,6 +619,7 @@ function clearLists() {
   lastQuery = "";
   $("searchInput").value = "";
   for (const id of ["homeRows", "grid-lib", "grid-search"]) $(id).replaceChildren();
+  if ($("sheet").open) $("sheet").close(); // episódios e progresso eram da conta anterior
   if (tab === "all") showTab("home");
 }
 $("tabs").addEventListener("click", (e) => {
@@ -677,6 +681,8 @@ function cardEl(it, i) {
 }
 
 function onList(m) {
+  // Lista que chegou sozinha antes da resposta do pedido feito ao trocar de conta: pode ser da conta anterior
+  if (m.which === "cw" && m.auto && !cwLoaded) return;
   if (m.which === "cw") { cwItems = m.items || []; cwLoaded = true; renderHome(); if (allView?.kind === "cw") renderAllCw(); return; }
   if (m.which === "search" && m.q !== lastQuery) return;
   const grid = $(`grid-${m.which}`);
