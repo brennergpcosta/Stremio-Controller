@@ -15,8 +15,8 @@ import android.os.SystemClock
  * alarme que abre uma tela vazia dele (ReviveActivity): o alarme só toca se o app morreu.
  */
 object Revive {
-    const val EVERY = 20_000L
-    private const val AFTER = 60_000L
+    const val EVERY = 15_000L
+    private const val AFTER = 40_000L
 
     /** Adia o alarme. Sem a permissão, não há o que manter vivo: cancela. */
     fun postpone(c: Context, on: Boolean) {

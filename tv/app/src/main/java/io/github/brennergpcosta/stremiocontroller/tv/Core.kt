@@ -72,6 +72,7 @@ object Core {
                     tick()
                     remote.tick()
                 }
+                watchPicture()
                 main.postDelayed(this, 1000)
             }
         })
@@ -137,7 +138,6 @@ object Core {
     /** O play que espera a tela acender, e quantos vídeos esperam por ela para abrir. */
     private var playJob: Any? = null
     private var opening = 0
-    private var pictureJob: Any? = null
 
     private fun endPlay() {
         playJob = null
@@ -148,7 +148,7 @@ object Core {
 
     private fun beforePlay(pkg: String): Boolean {
         if (!screen.off) {
-            if (bringToFront(pkg)) main.postDelayed({ checkPicture(pkg) }, 1500)
+            if (bringToFront(pkg)) pictureDoubt = true
             return false
         }
         if (!Settings.canDrawOverlays(app)) { // sem ela, o Android não deixa acender a TV daqui
@@ -184,8 +184,7 @@ object Core {
                 watcher.refresh()
                 good = if (watcher.playing) good + 1 else 0
                 if (good >= 2) {
-                    endPlay()
-                    return checkPicture(pkg)
+                    return endPlay()
                 }
                 if (++tries > 12) return endPlay()
                 // Sem a Acessibilidade não dá para saber o que está na tela: traz o Stremio uma vez só
@@ -196,31 +195,71 @@ object Core {
         }.run()
     }
 
+    // ---- Vídeo sem imagem ----
+
+    /** O Stremio saiu da tela, ou a TV apagou, desde a última vez que a imagem foi conferida. */
+    private var pictureDoubt = true
+    private var pictureJob: Any? = null
+    private var pictureFixed = 0L
+
+    /** O Stremio apareceu na tela. Na thread principal. */
+    fun stremioShown() { pictureDoubt = true }
+
     /**
-     * Depois de sair da tela (ou de a TV apagar), o Stremio pode voltar a tocar só o som: confere a imagem e, se não
-     * veio, recarrega o vídeo. Só com a Acessibilidade ligada, do Android 11 em diante.
+     * Depois de sair da tela (ou de a TV apagar), o Stremio pode voltar a tocar só o som. No primeiro play depois
+     * disso, venha do celular ou do controle remoto, confere a imagem e, se não veio, recarrega o vídeo. Só com a
+     * Acessibilidade ligada, do Android 11 em diante. A cada segundo.
      */
-    private fun checkPicture(pkg: String) {
-        val service = MenuService.instance ?: return
+    private fun watchPicture() {
+        if (screen.off) pictureDoubt = true
+        val service = MenuService.instance
+        if (service == null) { // a olhada que estava no meio não responde mais
+            pictureJob = null
+            return
+        }
+        if (!pictureDoubt || pictureJob != null || playJob != null || opening > 0 || screen.off) return
+        watcher.refresh()
+        val pkg = watcher.pkg ?: return
+        if (watcher.playing && !watcher.reloading && !menus.working && service.isFront(pkg)) checkPicture(service, pkg)
+    }
+
+    private fun checkPicture(service: MenuService, pkg: String) {
         val check = PictureCheck()
-        val job = Any()
-        pictureJob = job
+        pictureJob = check
         fun look(): Unit = service.lit(pkg) { lit ->
             main.postDelayed({
                 watcher.refresh()
-                if (pictureJob !== job || !watcher.playing || watcher.pkg != pkg) return@postDelayed
+                if (!watcher.playing || watcher.pkg != pkg || screen.off || menus.working) { // confere no próximo play
+                    pictureJob = null
+                    return@postDelayed
+                }
                 when (check.look(lit)) {
-                    PictureCheck.Result.PICTURE -> pictureJob = null
+                    PictureCheck.Result.PICTURE -> {
+                        pictureJob = null
+                        pictureDoubt = false
+                    }
                     PictureCheck.Result.LOOKING -> look()
                     PictureCheck.Result.BLACK -> {
                         pictureJob = null
-                        toastAll("pictureFix")
-                        menus.reloadPicture(pkg, watcher.now) { ok -> if (!ok) toastAll("pictureFailed") }
+                        pictureDoubt = false
+                        fixPicture(pkg)
                     }
                 }
             }, PictureCheck.EVERY)
         }
         look()
+    }
+
+    private fun fixPicture(pkg: String) {
+        val now = SystemClock.elapsedRealtime()
+        // Recarregou há pouco e não adiantou: não fica tentando sem parar
+        if (pictureFixed != 0L && now - pictureFixed < 2 * 60_000L) {
+            toastAll("pictureFailed")
+            return
+        }
+        pictureFixed = now
+        toastAll("pictureFix")
+        menus.reloadPicture(pkg, watcher.now) { ok -> if (!ok) toastAll("pictureFailed") }
     }
 
     /** Antes de abrir um vídeo, fora da thread principal. Devolve false se a TV não acendeu. */

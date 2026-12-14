@@ -15,7 +15,10 @@ class PictureCheckTest {
     @Test fun controlesPorCimaDaTelaPretaNaoContamComoImagem() =
         assertEquals(listOf(LOOKING, LOOKING, LOOKING, LOOKING, LOOKING, BLACK), run(0.04f, 0.04f, 0f, 0f, 0f, 0f))
 
-    @Test fun imagemEncerraNaHora() = assertEquals(listOf(LOOKING, PICTURE), run(0f, 0.6f))
+    @Test fun imagemEncerraNaSegundaOlhada() = assertEquals(listOf(LOOKING, LOOKING, PICTURE), run(0f, 0.6f, 0.6f))
+
+    @Test fun telaDeCarregamentoNaoContaComoImagem() =
+        assertEquals(listOf(LOOKING, LOOKING, LOOKING, LOOKING, BLACK), run(0.6f, 0f, 0f, 0f, 0f))
 
     @Test fun cenaEscuraNaoRecarregaOVideo() {
         val c = PictureCheck()

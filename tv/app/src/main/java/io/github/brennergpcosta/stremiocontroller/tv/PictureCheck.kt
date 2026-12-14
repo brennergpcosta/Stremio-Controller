@@ -8,6 +8,7 @@ class PictureCheck {
     enum class Result { LOOKING, PICTURE, BLACK }
 
     private var black = 0
+    private var bright = 0
     private var looks = 0
 
     /** lit: quanto da tela está aceso, de 0 a 1; null se não deu para olhar. */
@@ -15,9 +16,18 @@ class PictureCheck {
         looks++
         when {
             lit == null -> Unit
-            lit > PICTURE -> return Result.PICTURE
-            lit < DARK -> if (++black >= TIMES) return Result.BLACK
-            else -> black = 0
+            lit > PICTURE -> { // duas vezes: a primeira pode ser a tela de carregamento
+                black = 0
+                if (++bright >= 2) return Result.PICTURE
+            }
+            lit < DARK -> {
+                bright = 0
+                if (++black >= TIMES) return Result.BLACK
+            }
+            else -> {
+                black = 0
+                bright = 0
+            }
         }
         return if (looks >= MAX) Result.PICTURE else Result.LOOKING // na dúvida, não mexe no vídeo
     }

@@ -17,7 +17,8 @@ import java.util.concurrent.Executors
 
 /**
  * "Acessibilidade": deixa o celular usar os menus de áudio, legenda e player do Stremio, que ele não
- * oferece de outro jeito. Só olha a tela quando o celular pede um menu ou o play, e só se a tela for a do Stremio.
+ * oferece de outro jeito. Só olha a tela do Stremio: quando o celular pede um menu, e para conferir se a imagem
+ * do vídeo voltou depois que ele saiu da tela.
  */
 class MenuService : AccessibilityService() {
     /** STUCK: ligada nas configurações, mas o Android não a conecta nem quando o app pede. */
@@ -29,7 +30,11 @@ class MenuService : AccessibilityService() {
     class Screen(val items: List<ScreenItem>, val scrollers: List<Scroller>, val menu: Boolean, val width: Int, val height: Int)
 
     override fun onServiceConnected() { instance = this }
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    /** A tela principal do Stremio apareceu: ele acabou de abrir ou de voltar de outro app. */
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.className?.endsWith("Activity") == true) Core.stremioShown()
+    }
+
     override fun onInterrupt() = Unit
 
     override fun onUnbind(intent: Intent?): Boolean {

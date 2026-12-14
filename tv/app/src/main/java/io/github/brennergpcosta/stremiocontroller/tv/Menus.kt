@@ -27,6 +27,7 @@ class Menus(
 
     private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "menus").apply { isDaemon = true } }
     private val busy = AtomicBoolean(false)
+    val working get() = busy.get()
 
     /** O que cada menu mostrou por último e o que o celular escolheu, para o vídeo de agora. */
     private val lists = HashMap<StremioMenu, List<List<ScreenItem>>>()
